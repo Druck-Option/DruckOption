@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bestellübersicht — FORMPEAK</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
+
+  <style>
+    .summary-page {
+      padding-top: 72px;
+      min-height: 100vh;
+    }
+
+    .summary-hero {
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      padding: 40px 0;
+    }
+
+    .summary-hero-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .summary-title-block .label { color: var(--accent); margin-bottom: 8px; }
+
+    .summary-actions { display: flex; gap: 10px; }
+
+    /* ---- Main layout ---- */
+    .summary-layout {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 48px 32px;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 32px;
+    }
+
+    /* ---- Design Preview Card ---- */
+    .design-preview-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .card-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-header-title {
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    /* ---- 3-view preview grid ---- */
+    .views-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+    }
+
+    .view-card {
+      padding: 24px 16px;
+      text-align: center;
+      border-right: 1px solid var(--border);
+      position: relative;
+    }
+
+    .view-card:last-child { border-right: none; }
+
+    .view-label {
+      font-family: var(--font-display);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .view-svg-preview {
+      width: 160px;
+      height: 200px;
+      margin: 0 auto 12px;
+      position: relative;
+    }
+
+    .view-svg-preview svg { width: 100%; height: 100%; }
+
+    .view-canvas-preview {
+      width: 160px;
+      height: 200px;
+      margin: 0 auto;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .no-design-note {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      padding: 20px;
+      font-style: italic;
+    }
+
+    /* ---- Specs table ---- */
+    .specs-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .specs-table { width: 100%; border-collapse: collapse; }
+
+    .specs-table th {
+      background: var(--bg-input);
+      padding: 12px 20px;
+      font-family: var(--font-display);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      text-align: left;
+    }
+
+    .specs-table td {
+      padding: 14px 20px;
+      font-size: 0.88rem;
+      color: var(--text-primary);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .specs-table tr:last-child td { border-bottom: none; }
+    .specs-table td:first-child { color: var(--text-secondary); width: 180px; }
+
+    .color-cell {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .color-dot {
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.1);
+      display: inline-block;
+    }
+
+    /* ---- Size table ---- */
+    .sizes-table-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .sizes-table { width: 100%; border-collapse: collapse; }
+    .sizes-table th {
+      background: var(--bg-input);
+      padding: 10px 16px;
+      font-family: var(--font-display);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      text-align: center;
+    }
+    .sizes-table td {
+      padding: 12px 16px;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-num);
+    }
+    .sizes-table tr.total-row { background: rgba(200,255,0,0.04); }
+    .sizes-table tr.total-row td { color: var(--accent); font-weight: bold; border-top: 1px solid rgba(200,255,0,0.2); border-bottom: none; }
+
+    /* ---- Print instructions ---- */
+    .print-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .print-instruction {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .print-instruction:last-child { border-bottom: none; }
+
+    .print-num {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #000;
+      font-family: var(--font-num);
+      font-size: 1rem;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .print-title { font-weight: 600; font-size: 0.9rem; margin-bottom: 4px; }
+    .print-detail { font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5; }
+
+    /* ---- Order sidebar ---- */
+    .order-sidebar { position: sticky; top: 96px; }
+
+    .order-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .order-card-body { padding: 24px; }
+
+    .price-breakdown { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+
+    .price-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+    }
+
+    .price-row.total {
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .price-row .label { color: var(--text-secondary); }
+    .price-row.total .label { color: var(--text-primary); }
+    .price-row.total .value { font-family: var(--font-num); font-size: 1.6rem; color: var(--accent); }
+
+    .checkout-form { display: flex; flex-direction: column; gap: 12px; }
+
+    .section-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 8px 0;
+    }
+
+    /* ---- Contact details in order ---- */
+    .contact-fields { display: flex; flex-direction: column; gap: 10px; }
+
+    /* ---- Trust icons ---- */
+    .trust-icons-row {
+      display: flex;
+      gap: 12px;
+      padding: 14px 0;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .trust-icon-item { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; color: var(--text-muted); }
+    .trust-icon-item i { color: var(--accent); }
+
+    /* ---- Print mode ---- */
+    @media print {
+      .nav, .order-sidebar, .summary-actions, #nav-print-btn { display: none !important; }
+      .summary-layout { grid-template-columns: 1fr; }
+      body { background: #fff; color: #000; }
+      .design-preview-card, .specs-card, .sizes-table-card, .print-card { border: 1px solid #ddd; page-break-inside: avoid; }
+    }
+
+    @media (max-width: 900px) {
+      .summary-layout { grid-template-columns: 1fr; }
+      .order-sidebar { position: static; }
+      .views-grid { grid-template-columns: 1fr; }
+      .view-card { border-right: none; border-bottom: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body class="summary-page">
+
+<!-- ===== NAVIGATION ===== -->
+<nav class="nav scrolled">
+  <a href="index.html" class="nav-logo">FORM<span>PEAK</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="configurator.html">Konfigurator</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button onclick="window.print()" class="btn btn-outline btn-sm" id="nav-print-btn">
+      <i class="fa-solid fa-print"></i> Drucken
+    </button>
+    <a href="account.html" class="nav-icon-btn" title="Konto"><i class="fa-regular fa-user"></i></a>
+  </div>
+</nav>
+
+<!-- ===== SUMMARY HERO ===== -->
+<div class="summary-hero">
+  <div class="summary-hero-inner">
+    <div class="summary-title-block">
+      <div class="label">Schritt 3 von 3</div>
+      <h1 class="display-md" id="summary-headline">Design-Übersicht</h1>
+      <p style="color:var(--text-secondary);font-size:0.88rem;margin-top:6px">Prüfe dein Design und gib die Bestellung auf.</p>
+    </div>
+
+    <div class="summary-actions">
+      <a href="configurator.html" class="btn btn-outline">
+        <i class="fa-solid fa-arrow-left"></i> Zurück zum Konfigurator
+      </a>
+      <button onclick="window.print()" class="btn btn-dark">
+        <i class="fa-solid fa-print"></i> Druckübersicht
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SUMMARY LAYOUT ===== -->
+<div class="summary-layout">
+
+  <!-- ===== LEFT: Design Details ===== -->
+  <div>
+
+    <!-- 3-View Preview -->
+    <div class="design-preview-card">
+      <div class="card-header">
+        <span class="card-header-title"><i class="fa-solid fa-eye" style="color:var(--accent);margin-right:8px"></i>Design-Vorschau</span>
+        <span class="badge badge-accent" id="product-type-badge">Fußball Trikot</span>
+      </div>
+      <div class="views-grid">
+        <div class="view-card">
+          <div class="view-label">Vorderseite</div>
+          <div class="view-svg-preview" id="preview-front-svg"></div>
+          <div class="no-design-note" id="preview-front-canvas-note">Kein Text / Grafik</div>
+        </div>
+        <div class="view-card">
+          <div class="view-label">Rückseite</div>
+          <div class="view-svg-preview" id="preview-back-svg"></div>
+          <div class="no-design-note" id="preview-back-canvas-note">Kein Text / Grafik</div>
+        </div>
+        <div class="view-card">
+          <div class="view-label">Seite</div>
+          <div class="view-svg-preview" id="preview-side-svg"></div>
+          <div class="no-design-note" id="preview-side-canvas-note">Kein Text / Grafik</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Specs -->
+    <div class="specs-card">
+      <div class="card-header">
+        <span class="card-header-title"><i class="fa-solid fa-list-check" style="color:var(--accent);margin-right:8px"></i>Produktspezifikationen</span>
+      </div>
+      <table class="specs-table">
+        <tr>
+          <td>Produkt</td>
+          <td id="spec-product">—</td>
+        </tr>
+        <tr>
+          <td>Design-Name</td>
+          <td id="spec-design-name">—</td>
+        </tr>
+        <tr>
+          <td>Farben</td>
+          <td id="spec-colors">—</td>
+        </tr>
+        <tr>
+          <td>Druckbereiche</td>
+          <td id="spec-print-areas">—</td>
+        </tr>
+        <tr>
+          <td>Druckverfahren</td>
+          <td>Sublimationsdruck (Full-Color, Allover)</td>
+        </tr>
+        <tr>
+          <td>Material</td>
+          <td>100% Polyester, 160g/m² (Funktionsstoff)</td>
+        </tr>
+        <tr>
+          <td>Schnitt</td>
+          <td>Athletic Fit / Regular Fit</td>
+        </tr>
+        <tr>
+          <td>Konfigurations-ID</td>
+          <td id="spec-config-id" style="font-family:monospace;font-size:0.8rem;color:var(--text-muted)">—</td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- Size table -->
+    <div class="sizes-table-card">
+      <div class="card-header">
+        <span class="card-header-title"><i class="fa-solid fa-ruler-combined" style="color:var(--accent);margin-right:8px"></i>Größen & Stückzahlen</span>
+        <span class="badge badge-outline" id="total-qty-badge">0 Stück</span>
+      </div>
+      <table class="sizes-table">
+        <thead>
+          <tr>
+            <th>Größe</th>
+            <th>XS</th>
+            <th>S</th>
+            <th>M</th>
+            <th>L</th>
+            <th>XL</th>
+            <th>XXL</th>
+            <th>3XL</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr id="sizes-row">
+            <td>Stück</td>
+            <td id="sz-XS">—</td>
+            <td id="sz-S">—</td>
+            <td id="sz-M">—</td>
+            <td id="sz-L">—</td>
+            <td id="sz-XL">—</td>
+            <td id="sz-XXL">—</td>
+            <td id="sz-3XL">—</td>
+          </tr>
+          <tr class="total-row">
+            <td>Gesamt</td>
+            <td colspan="7" style="text-align:left" id="sizes-total-cell">0 Stück</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Print instructions (for manufacturer/handler) -->
+    <div class="print-card">
+      <div class="card-header">
+        <span class="card-header-title"><i class="fa-solid fa-print" style="color:var(--accent);margin-right:8px"></i>Druckanweisungen für den Händler</span>
+        <span class="badge badge-outline">Produktionsauftrag</span>
+      </div>
+      <div class="print-instruction">
+        <div class="print-num">1</div>
+        <div>
+          <div class="print-title">Grundfarben & Bereiche</div>
+          <div class="print-detail" id="print-colors-detail">Bitte die Pantone / HEX-Farben exakt wie angegeben verwenden. Sublimationsdruck erlaubt exaktes Farbmatching.</div>
+        </div>
+      </div>
+      <div class="print-instruction">
+        <div class="print-num">2</div>
+        <div>
+          <div class="print-title">Design-Dateien</div>
+          <div class="print-detail">Alle Druckdaten werden nach Bestellbestätigung als hochauflösende PDF/PNG (300 DPI) per E-Mail geliefert. Bitte auf Korrekturabzug warten.</div>
+        </div>
+      </div>
+      <div class="print-instruction">
+        <div class="print-num">3</div>
+        <div>
+          <div class="print-title">Größenverteilung</div>
+          <div class="print-detail" id="print-sizes-detail">Bitte Stückzahlen je Größe wie in der Tabelle oben produzieren. Jede Größe separat kennzeichnen.</div>
+        </div>
+      </div>
+      <div class="print-instruction">
+        <div class="print-num">4</div>
+        <div>
+          <div class="print-title">Qualitätskontrolle</div>
+          <div class="print-detail">Vor der Auslieferung bitte Farbtreue, Schärfe und Schnittgenauigkeit prüfen. Ausschussquote: max. 2%.</div>
+        </div>
+      </div>
+      <div class="print-instruction">
+        <div class="print-num">5</div>
+        <div>
+          <div class="print-title">Lieferung</div>
+          <div class="print-detail">Produktion: 5–7 Werktage nach Dateifreigabe. Versand: 1–2 Werktage. Expressproduktion auf Anfrage möglich.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== RIGHT: Order Sidebar ===== -->
+  <div class="order-sidebar">
+
+    <!-- Price breakdown -->
+    <div class="order-card">
+      <div class="card-header">
+        <span class="card-header-title">Preisübersicht</span>
+      </div>
+      <div class="order-card-body">
+        <div class="price-breakdown">
+          <div class="price-row">
+            <span class="label">Produkt</span>
+            <span id="pb-product">Fußball Trikot</span>
+          </div>
+          <div class="price-row">
+            <span class="label">Einzelpreis</span>
+            <span id="pb-unit-price">€ 24,90</span>
+          </div>
+          <div class="price-row">
+            <span class="label">Anzahl</span>
+            <span id="pb-qty">1 Stück</span>
+          </div>
+          <div class="price-row" id="pb-discount-row" style="display:none">
+            <span class="label" style="color:var(--success)">Mengenrabatt</span>
+            <span style="color:var(--success)" id="pb-discount">−5%</span>
+          </div>
+          <div class="price-row" style="display:none" id="pb-setup-row">
+            <span class="label">Einrichtungsgebühr</span>
+            <span>€ 0,00</span>
+          </div>
+          <div class="price-row">
+            <span class="label">Versand</span>
+            <span id="pb-shipping">€ 5,90</span>
+          </div>
+          <div class="price-row">
+            <span class="label">MwSt. (19%)</span>
+            <span id="pb-vat">—</span>
+          </div>
+          <div class="price-row total">
+            <span class="label">Gesamtpreis</span>
+            <span class="value" id="pb-total">€ 0,00</span>
+          </div>
+        </div>
+
+        <div class="trust-icons-row">
+          <div class="trust-icon-item"><i class="fa-solid fa-lock"></i> SSL-gesichert</div>
+          <div class="trust-icon-item"><i class="fa-solid fa-shield-halved"></i> Käuferschutz</div>
+          <div class="trust-icon-item"><i class="fa-solid fa-truck-fast"></i> 7–10 Tage</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contact & Checkout -->
+    <div class="order-card">
+      <div class="card-header">
+        <span class="card-header-title">Kontaktdaten</span>
+      </div>
+      <div class="order-card-body">
+        <div class="contact-fields">
+          <div class="form-group">
+            <label class="form-label">Name *</label>
+            <input type="text" class="form-input" id="order-name" placeholder="Max Mustermann">
+          </div>
+          <div class="form-group">
+            <label class="form-label">E-Mail *</label>
+            <input type="email" class="form-input" id="order-email" placeholder="deine@email.de">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Telefon</label>
+            <input type="tel" class="form-input" id="order-phone" placeholder="+49 ...">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Verein / Unternehmen</label>
+            <input type="text" class="form-input" id="order-company" placeholder="Optional">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Anmerkungen</label>
+            <textarea class="form-input" id="order-notes" rows="3" placeholder="Besondere Wünsche, Nummern, Namen..."></textarea>
+          </div>
+          <div class="section-divider"></div>
+          <label style="display:flex;gap:10px;align-items:flex-start;font-size:0.82rem;color:var(--text-secondary);cursor:pointer">
+            <input type="checkbox" id="order-agb" style="margin-top:3px;accent-color:var(--accent)">
+            Ich akzeptiere die <a href="#" style="color:var(--accent)">AGB</a> und <a href="#" style="color:var(--accent)">Datenschutzrichtlinie</a>.
+          </label>
+          <button class="btn btn-primary btn-lg w-full" id="btn-place-order">
+            <i class="fa-solid fa-check-circle"></i> Bestellung aufgeben
+          </button>
+          <div style="text-align:center;font-size:0.78rem;color:var(--text-muted)">
+            <i class="fa-solid fa-info-circle"></i> Du erhältst eine Bestätigungs-E-Mail mit Korrekturabzug.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Need help? -->
+    <div class="order-card">
+      <div class="order-card-body">
+        <div style="font-family:var(--font-display);font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:10px">Fragen?</div>
+        <div style="font-size:0.82rem;color:var(--text-secondary);line-height:1.6;margin-bottom:12px">
+          Unser Team hilft dir gerne weiter.
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <a href="contact.html" class="btn btn-dark btn-sm" style="justify-content:center">
+            <i class="fa-solid fa-envelope"></i> Kontakt aufnehmen
+          </a>
+          <a href="tel:+4921133336600" class="btn btn-ghost btn-sm" style="justify-content:center">
+            <i class="fa-solid fa-phone"></i> +49 211 3333 6600
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== ORDER SUCCESS MODAL ===== -->
+<div class="modal-overlay" id="order-success-modal" style="z-index:3000">
+  <div style="background:var(--bg-card);border:1px solid var(--border-light);border-radius:var(--radius-xl);padding:48px;max-width:500px;width:100%;text-align:center">
+    <div style="width:72px;height:72px;border-radius:50%;background:rgba(0,214,143,0.12);border:1px solid rgba(0,214,143,0.3);display:flex;align-items:center;justify-content:center;margin:0 auto 24px;font-size:2rem">✓</div>
+    <h2 style="font-family:var(--font-display);font-size:1.8rem;font-weight:800;text-transform:uppercase;margin-bottom:10px">Bestellung<br>erhalten!</h2>
+    <p style="color:var(--text-secondary);font-size:0.9rem;line-height:1.7;margin-bottom:28px">
+      Vielen Dank! Du erhältst in Kürze eine Bestätigungs-E-Mail mit deinem Korrekturabzug. 
+      Nach deiner Freigabe startet die Produktion.
+    </p>
+    <div style="background:var(--bg-input);border-radius:var(--radius-sm);padding:16px;margin-bottom:28px;text-align:left">
+      <div style="font-family:var(--font-display);font-size:0.72rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px">Bestellnummer</div>
+      <div style="font-family:monospace;font-size:1rem;color:var(--accent)" id="order-number">FP-000000</div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <a href="index.html" class="btn btn-outline" style="flex:1;justify-content:center">Startseite</a>
+      <a href="configurator.html" class="btn btn-primary" style="flex:1;justify-content:center">Neues Design</a>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container" class="toast-container"></div>
+
+<script src="js/supabase-client.js"></script>
+<script src="js/main.js"></script>
+<script src="js/auth.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+  /* ---- Load design from localStorage ---- */
+  const raw = localStorage.getItem('fp_pending_order');
+  let design = null;
+
+  try {
+    design = JSON.parse(raw);
+  } catch(e) {}
+
+  if (!design) {
+    // Demo mode
+    design = {
+      productType: 'football_shirt',
+      productLabel: 'Fußball Trikot',
+      designName: 'Demo Design',
+      colors: { body: '#1a3a6e', collar: '#C8FF00', sleeves: '#1a3a6e' },
+      sizes: { M: 2, L: 3, XL: 2 },
+      quantity: 7,
+      canvasData: { front: null, back: null, side: null },
+      timestamp: new Date().toISOString()
+    };
+  }
+
+  /* ---- Garment SVG templates (simplified for summary) ---- */
+  const GARMENT_SVGS = {
+    football_shirt: (c) => `<svg viewBox="0 0 340 400" xmlns="http://www.w3.org/2000/svg">
+      <path d="M80 70 L40 120 L60 140 L80 115 L80 320 L260 320 L260 115 L280 140 L300 120 L260 70 Z" fill="${c.body||'#1a3a6e'}"/>
+      <path d="M140 70 Q170 50 200 70 L200 90 Q170 75 140 90 Z" fill="${c.collar||'#C8FF00'}"/>
+      <path d="M80 70 L40 120 L60 140 L80 115 L80 90 Z" fill="${c.sleeves||'#C8FF00'}"/>
+      <path d="M260 70 L300 120 L280 140 L260 115 L260 90 Z" fill="${c.sleeves||'#C8FF00'}"/>
+    </svg>`,
+    basketball_jersey: (c) => `<svg viewBox="0 0 340 400" xmlns="http://www.w3.org/2000/svg">
+      <path d="M90 60 L70 100 L70 320 L270 320 L270 100 L250 60 Z" fill="${c.body||'#c8321e'}"/>
+      <path d="M130 60 Q170 90 210 60" fill="none" stroke="${c.collar||'#fff'}" stroke-width="8" stroke-linecap="round"/>
+    </svg>`,
+    tshirt: (c) => `<svg viewBox="0 0 340 400" xmlns="http://www.w3.org/2000/svg">
+      <path d="M90 75 L50 110 L50 140 L80 125 L80 320 L260 320 L260 125 L290 140 L290 110 L250 75 Z" fill="${c.body||'#2a2a2a'}"/>
+      <path d="M140 75 Q170 55 200 75" fill="none" stroke="${c.collar||'#333'}" stroke-width="8" stroke-linecap="round"/>
+      <path d="M90 75 L50 110 L50 140 L80 125 L80 100 Z" fill="${c.sleeves||'#2a2a2a'}"/>
+      <path d="M250 75 L290 110 L290 140 L260 125 L260 100 Z" fill="${c.sleeves||'#2a2a2a'}"/>
+    </svg>`,
+    hoodie: (c) => `<svg viewBox="0 0 340 420" xmlns="http://www.w3.org/2000/svg">
+      <path d="M80 110 L40 150 L50 175 L80 155 L80 360 L260 360 L260 155 L290 175 L300 150 L260 110 Z" fill="${c.body||'#1a1a1a'}"/>
+      <path d="M130 50 Q100 50 90 80 L80 110 L130 110 Q130 70 170 68 Q210 70 210 110 L260 110 L250 80 Q240 50 210 50 Z" fill="${c.hood||'#222'}"/>
+    </svg>`,
+    football_shorts: (c) => `<svg viewBox="0 0 340 280" xmlns="http://www.w3.org/2000/svg">
+      <path d="M70 50 L80 220 L160 220 L170 50 Z" fill="${c.body||'#1a3a6e'}"/>
+      <path d="M170 50 L180 220 L260 220 L270 50 Z" fill="${c.body||'#1a3a6e'}"/>
+      <rect x="70" y="40" width="200" height="24" rx="4" fill="${c.waistband||'#C8FF00'}"/>
+    </svg>`,
+    basketball_shorts: (c) => `<svg viewBox="0 0 340 320" xmlns="http://www.w3.org/2000/svg">
+      <path d="M60 55 L70 270 L165 270 L170 55 Z" fill="${c.body||'#c8321e'}"/>
+      <path d="M170 55 L175 270 L270 270 L280 55 Z" fill="${c.body||'#c8321e'}"/>
+      <rect x="60" y="40" width="220" height="26" rx="5" fill="${c.waistband||'#111'}"/>
+    </svg>`
+  };
+
+  const svgFn = GARMENT_SVGS[design.productType];
+
+  /* ---- Fill views ---- */
+  ['front','back','side'].forEach(view => {
+    const svgEl = document.getElementById(`preview-${view}-svg`);
+    if (svgEl && svgFn) svgEl.innerHTML = svgFn(design.colors || {});
+  });
+
+  /* ---- Fill specs ---- */
+  document.getElementById('spec-product').textContent = design.productLabel || design.productType;
+  document.getElementById('spec-design-name').textContent = design.designName || 'Unbenannt';
+  document.getElementById('product-type-badge').textContent = design.productLabel || design.productType;
+  document.getElementById('summary-headline').textContent = design.designName || 'Bestellübersicht';
+
+  // Colors
+  const colors = design.colors || {};
+  const colorsEl = document.getElementById('spec-colors');
+  if (colorsEl) {
+    colorsEl.innerHTML = Object.entries(colors).map(([region, color]) =>
+      `<div class="color-cell"><span class="color-dot" style="background:${color}"></span>${formatRegion(region)}: ${color.toUpperCase()}</div>`
+    ).join('');
+  }
+
+  // Print areas
+  const views = Object.entries(design.canvasData || {}).filter(([,v]) => v && v.objects?.length).map(([k]) => k);
+  document.getElementById('spec-print-areas').textContent = views.length > 0 ? views.map(v => ({front:'Vorderseite',back:'Rückseite',side:'Seite'}[v])).join(', ') : 'Nur Grundfarben';
+  document.getElementById('spec-config-id').textContent = `FP-${Date.now().toString(36).toUpperCase()}`;
+
+  // Print colors detail
+  const colorsList = Object.entries(colors).map(([r,c]) => `${formatRegion(r)}: ${c.toUpperCase()}`).join(' | ');
+  document.getElementById('print-colors-detail').textContent = `Farben: ${colorsList}`;
+
+  /* ---- Fill sizes ---- */
+  const sizes = design.sizes || {};
+  const allSizes = ['XS','S','M','L','XL','XXL','3XL'];
+  let totalQty = 0;
+
+  allSizes.forEach(s => {
+    const cell = document.getElementById(`sz-${s}`);
+    const qty = sizes[s] || 0;
+    if (cell) cell.textContent = qty > 0 ? qty : '—';
+    totalQty += qty;
+  });
+
+  // If no sizes set, use quantity
+  if (totalQty === 0) totalQty = design.quantity || 1;
+
+  document.getElementById('sizes-total-cell').textContent = `${totalQty} Stück`;
+  document.getElementById('total-qty-badge').textContent = `${totalQty} Stück`;
+  document.getElementById('print-sizes-detail').textContent =
+    Object.keys(sizes).length > 0
+      ? `Größenverteilung: ${Object.entries(sizes).map(([s,q]) => `${s}×${q}`).join(', ')} = ${totalQty} Stück`
+      : `${totalQty} Stück (Größe noch nicht spezifiziert)`;
+
+  /* ---- Price calc ---- */
+  const basePrices = {
+    football_shirt: 24.90, football_shorts: 19.90,
+    basketball_jersey: 22.90, basketball_shorts: 18.90,
+    tshirt: 19.90, hoodie: 34.90
+  };
+  const base = basePrices[design.productType] || 24.90;
+  const qty = totalQty;
+  const discountRate = qty >= 20 ? 0.15 : qty >= 10 ? 0.10 : qty >= 5 ? 0.05 : 0;
+  const unitPrice = base * (1 - discountRate);
+  const subtotal = unitPrice * qty;
+  const shipping = qty >= 5 ? 0 : 5.90;
+  const vat = (subtotal + shipping) * 0.19;
+  const total = subtotal + shipping + vat;
+
+  document.getElementById('pb-product').textContent = design.productLabel || '—';
+  document.getElementById('pb-unit-price').textContent = `€ ${unitPrice.toFixed(2).replace('.',',')}`;
+  document.getElementById('pb-qty').textContent = `${qty} Stück`;
+  document.getElementById('pb-shipping').textContent = shipping === 0 ? 'Kostenlos ab 5 Stück' : `€ ${shipping.toFixed(2).replace('.',',')}`;
+  document.getElementById('pb-vat').textContent = `€ ${vat.toFixed(2).replace('.',',')}`;
+  document.getElementById('pb-total').textContent = `€ ${total.toFixed(2).replace('.',',')}`;
+
+  if (discountRate > 0) {
+    document.getElementById('pb-discount-row').style.display = 'flex';
+    document.getElementById('pb-discount').textContent = `−${(discountRate * 100).toFixed(0)}%`;
+  }
+
+  // Pre-fill contact if logged in
+  const user = window.Auth?.getUser();
+  if (user) {
+    document.getElementById('order-email').value = user.email || '';
+    document.getElementById('order-name').value = user.user_metadata?.full_name || '';
+    document.getElementById('order-company').value = user.user_metadata?.company || '';
+  }
+
+  /* ---- Place order ---- */
+  document.getElementById('btn-place-order')?.addEventListener('click', async () => {
+    const name = document.getElementById('order-name').value.trim();
+    const email = document.getElementById('order-email').value.trim();
+    const agb = document.getElementById('order-agb').checked;
+
+    if (!name) { UI.toast('Bitte Name eingeben.', 'error'); return; }
+    if (!email || !email.includes('@')) { UI.toast('Bitte gültige E-Mail eingeben.', 'error'); return; }
+    if (!agb) { UI.toast('Bitte AGB akzeptieren.', 'error'); return; }
+
+    const btn = document.getElementById('btn-place-order');
+    btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Wird verarbeitet...';
+    btn.disabled = true;
+
+    // Save to Supabase
+    const sb = window.SupabaseClient;
+    const orderId = `FP-${Date.now().toString(36).toUpperCase()}`;
+
+    await sb.from('orders').insert([{
+      user_id: user?.id || null,
+      status: 'pending',
+      total_price: total,
+      notes: document.getElementById('order-notes').value,
+    }]);
+
+    await new Promise(r => setTimeout(r, 1200));
+
+    // Clear pending order
+    localStorage.removeItem('fp_pending_order');
+
+    // Show success modal
+    document.getElementById('order-number').textContent = orderId;
+    document.getElementById('order-success-modal').classList.add('open');
+
+    btn.innerHTML = '✓ Bestellung aufgegeben';
+  });
+
+  /* ---- Helpers ---- */
+  function formatRegion(key) {
+    const map = { body:'Körper',collar:'Kragen',sleeves:'Ärmel',side_panels:'Seitenpanels',
+      hood:'Kapuze',pocket:'Tasche',waistband:'Bund',stripes:'Streifen',side_stripes:'Seitenstreifen' };
+    return map[key] || key;
+  }
+});
+</script>
+</body>
+</html>

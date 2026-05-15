@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kontakt — FORMPEAK</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    .contact-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: start;
+    }
+
+    /* ---- Info Side ---- */
+    .contact-info-cards { display: flex; flex-direction: column; gap: 16px; margin-bottom: 40px; }
+
+    .contact-info-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px 24px;
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      transition: var(--transition);
+    }
+
+    .contact-info-card:hover { border-color: rgba(200,255,0,0.25); }
+
+    .contact-info-icon {
+      width: 44px; height: 44px;
+      border-radius: var(--radius-sm);
+      background: rgba(200,255,0,0.08);
+      border: 1px solid rgba(200,255,0,0.15);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--accent);
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .contact-info-label {
+      font-family: var(--font-display);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .contact-info-value { font-size: 0.92rem; color: var(--text-primary); font-weight: 500; }
+    .contact-info-sub { font-size: 0.8rem; color: var(--text-secondary); margin-top: 2px; }
+
+    /* ---- Hours ---- */
+    .hours-table { width: 100%; border-collapse: collapse; }
+    .hours-table td { padding: 6px 0; font-size: 0.85rem; }
+    .hours-table td:first-child { color: var(--text-secondary); }
+    .hours-table td:last-child { text-align: right; color: var(--text-primary); }
+    .hours-table tr.today td { color: var(--accent); font-weight: 600; }
+
+    /* ---- Form ---- */
+    .contact-form-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 40px;
+    }
+
+    .contact-form-title {
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .contact-form-subtitle {
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      margin-bottom: 28px;
+    }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-full { grid-column: 1 / -1; }
+
+    .contact-form { display: flex; flex-direction: column; gap: 16px; }
+
+    .topic-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .topic-chip {
+      padding: 6px 14px;
+      border-radius: 100px;
+      border: 1px solid var(--border);
+      background: transparent;
+      font-family: var(--font-display);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .topic-chip:hover { border-color: var(--border-light); color: var(--text-primary); }
+    .topic-chip.active { border-color: var(--accent); color: var(--accent); background: rgba(200,255,0,0.06); }
+
+    .form-success {
+      display: none;
+      background: rgba(0,214,143,0.08);
+      border: 1px solid rgba(0,214,143,0.25);
+      border-radius: var(--radius-md);
+      padding: 20px 24px;
+      text-align: center;
+    }
+
+    .form-success.visible { display: block; }
+    .form-success-icon { font-size: 2rem; margin-bottom: 10px; }
+    .form-success-title { font-family: var(--font-display); font-size: 1rem; font-weight: 700; text-transform: uppercase; color: var(--success); margin-bottom: 6px; }
+    .form-success-text { font-size: 0.85rem; color: var(--text-secondary); }
+
+    /* ---- Map Placeholder ---- */
+    .map-section { background: var(--bg-secondary); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+
+    .map-container {
+      height: 340px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .map-placeholder {
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .map-pin {
+      width: 48px; height: 48px;
+      border-radius: 50% 50% 50% 0;
+      background: var(--accent);
+      transform: rotate(-45deg);
+      margin: 0 auto 20px;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .map-pin::after {
+      content: '';
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: #000;
+    }
+
+    .map-address {
+      font-family: var(--font-display);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    /* ---- FAQ ---- */
+    .faq-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+    }
+
+    @media (max-width: 900px) {
+      .contact-layout { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .faq-cols { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav" id="main-nav">
+  <a href="index.html" class="nav-logo">FORM<span>PEAK</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="configurator.html">Konfigurator</a></li>
+    <li><a href="about.html">Über uns</a></li>
+    <li><a href="contact.html" class="active">Kontakt</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="account.html" class="nav-icon-btn" title="Konto"><i class="fa-regular fa-user"></i></a>
+    <a href="configurator.html" class="btn btn-primary btn-sm">Jetzt designen</a>
+  </div>
+  <button class="nav-hamburger" id="hamburger"><span></span><span></span><span></span></button>
+</nav>
+
+<div class="mobile-menu" id="mobile-menu">
+  <a href="index.html">Home</a>
+  <a href="configurator.html">Konfigurator</a>
+  <a href="about.html">Über uns</a>
+  <a href="contact.html">Kontakt</a>
+</div>
+
+<!-- PAGE HERO -->
+<div class="page-hero">
+  <div class="container">
+    <div class="page-hero-label reveal">Kontakt</div>
+    <h1 class="display-lg reveal reveal-delay-1">Wir sind<br>für dich da.</h1>
+    <p class="reveal reveal-delay-2" style="color:var(--text-secondary);font-size:1rem;max-width:480px;margin-top:16px;line-height:1.7">
+      Fragen, Bestellungen, Sonderwünsche — sprich uns an. Antwort garantiert innerhalb von 24 Stunden.
+    </p>
+  </div>
+</div>
+
+<!-- CONTACT SECTION -->
+<section style="padding-top:0">
+  <div class="container">
+    <div class="contact-layout">
+
+      <!-- Left: Info -->
+      <div class="reveal">
+        <div class="section-label" style="margin-bottom:28px">Erreichbarkeit</div>
+
+        <div class="contact-info-cards">
+          <div class="contact-info-card">
+            <div class="contact-info-icon"><i class="fa-solid fa-phone"></i></div>
+            <div>
+              <div class="contact-info-label">Telefon</div>
+              <div class="contact-info-value"><a href="tel:+4921133336600" style="color:inherit">+49 211 3333 6600</a></div>
+              <div class="contact-info-sub">Mo–Fr 9–18 Uhr</div>
+            </div>
+          </div>
+
+          <div class="contact-info-card">
+            <div class="contact-info-icon"><i class="fa-solid fa-envelope"></i></div>
+            <div>
+              <div class="contact-info-label">E-Mail</div>
+              <div class="contact-info-value"><a href="mailto:hallo@formpeak.de" style="color:inherit">hallo@formpeak.de</a></div>
+              <div class="contact-info-sub">Antwort innerhalb von 24h</div>
+            </div>
+          </div>
+
+          <div class="contact-info-card">
+            <div class="contact-info-icon"><i class="fa-solid fa-location-dot"></i></div>
+            <div>
+              <div class="contact-info-label">Adresse</div>
+              <div class="contact-info-value">Musterstraße 42, 40213 Düsseldorf</div>
+              <div class="contact-info-sub">Kein Walk-in — nur nach Vereinbarung</div>
+            </div>
+          </div>
+
+          <div class="contact-info-card">
+            <div class="contact-info-icon"><i class="fa-brands fa-whatsapp"></i></div>
+            <div>
+              <div class="contact-info-label">WhatsApp Business</div>
+              <div class="contact-info-value"><a href="https://wa.me/4921133336600" target="_blank" style="color:inherit">+49 211 3333 6600</a></div>
+              <div class="contact-info-sub">Für schnelle Anfragen & Teambestellungen</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Business hours -->
+        <div class="contact-info-card" style="flex-direction:column">
+          <div class="contact-info-label" style="margin-bottom:12px">
+            <i class="fa-regular fa-clock" style="color:var(--accent);margin-right:6px"></i>Öffnungszeiten
+          </div>
+          <table class="hours-table">
+            <tr id="hours-mon"><td>Montag</td><td>09:00 – 18:00 Uhr</td></tr>
+            <tr id="hours-tue"><td>Dienstag</td><td>09:00 – 18:00 Uhr</td></tr>
+            <tr id="hours-wed"><td>Mittwoch</td><td>09:00 – 18:00 Uhr</td></tr>
+            <tr id="hours-thu"><td>Donnerstag</td><td>09:00 – 18:00 Uhr</td></tr>
+            <tr id="hours-fri"><td>Freitag</td><td>09:00 – 17:00 Uhr</td></tr>
+            <tr><td>Samstag</td><td style="color:var(--text-muted)">Geschlossen</td></tr>
+            <tr><td>Sonntag</td><td style="color:var(--text-muted)">Geschlossen</td></tr>
+          </table>
+        </div>
+
+        <!-- Social -->
+        <div style="margin-top:24px">
+          <div class="contact-info-label" style="margin-bottom:14px">Folg uns</div>
+          <div style="display:flex;gap:10px">
+            <a href="#" class="nav-icon-btn" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#" class="nav-icon-btn" title="Facebook"><i class="fa-brands fa-facebook"></i></a>
+            <a href="#" class="nav-icon-btn" title="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+            <a href="#" class="nav-icon-btn" title="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Form -->
+      <div class="contact-form-card reveal reveal-delay-1">
+        <div class="contact-form-title">Nachricht<br>senden.</div>
+        <p class="contact-form-subtitle">Schreib uns direkt — wir melden uns schnellstmöglich.</p>
+
+        <!-- Topic chips -->
+        <div style="margin-bottom:20px">
+          <div class="form-label" style="margin-bottom:10px">Thema</div>
+          <div class="topic-chips">
+            <button class="topic-chip active" data-topic="Allgemeine Anfrage">Allgemein</button>
+            <button class="topic-chip" data-topic="Bestellung">Bestellung</button>
+            <button class="topic-chip" data-topic="Teambestellung">Teambestellung</button>
+            <button class="topic-chip" data-topic="Reklamation">Reklamation</button>
+            <button class="topic-chip" data-topic="Versand">Versand</button>
+            <button class="topic-chip" data-topic="Sonstiges">Sonstiges</button>
+          </div>
+        </div>
+
+        <form id="contact-form" class="contact-form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="c-name">Name *</label>
+              <input type="text" class="form-input" id="c-name" placeholder="Max Mustermann" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="c-email">E-Mail *</label>
+              <input type="email" class="form-input" id="c-email" placeholder="max@example.de" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="c-phone">Telefon</label>
+              <input type="tel" class="form-input" id="c-phone" placeholder="+49 ...">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="c-company">Verein / Unternehmen</label>
+              <input type="text" class="form-input" id="c-company" placeholder="Optional">
+            </div>
+            <div class="form-group form-full">
+              <label class="form-label" for="c-subject">Betreff *</label>
+              <input type="text" class="form-input" id="c-subject" placeholder="Worum geht es?" required>
+            </div>
+            <div class="form-group form-full">
+              <label class="form-label" for="c-message">Nachricht *</label>
+              <textarea class="form-input" id="c-message" rows="5" placeholder="Beschreibe dein Anliegen..." required style="resize:vertical"></textarea>
+            </div>
+            <div class="form-group form-full">
+              <label style="display:flex;gap:10px;align-items:flex-start;font-size:0.82rem;color:var(--text-secondary);cursor:pointer">
+                <input type="checkbox" id="c-privacy" required style="margin-top:3px;accent-color:var(--accent)">
+                Ich stimme der <a href="#" style="color:var(--accent)">Datenschutzerklärung</a> zu und bin damit einverstanden, dass FORMPEAK mich kontaktiert. *
+              </label>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg w-full" id="contact-submit-btn">
+            <i class="fa-solid fa-paper-plane"></i> Nachricht absenden
+          </button>
+        </form>
+
+        <!-- Success message -->
+        <div class="form-success" id="contact-success">
+          <div class="form-success-icon">✓</div>
+          <div class="form-success-title">Nachricht gesendet!</div>
+          <p class="form-success-text">Vielen Dank! Wir haben deine Nachricht erhalten und melden uns innerhalb von 24 Stunden.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MAP -->
+<div class="map-section" style="padding:60px 0">
+  <div class="container">
+    <div class="map-container">
+      <!-- Replace with real Google Maps embed -->
+      <div class="map-placeholder">
+        <div class="map-pin"></div>
+        <div class="map-address">FORMPEAK GmbH<br>Musterstraße 42 · 40213 Düsseldorf</div>
+        <div style="margin-top:12px">
+          <a href="https://maps.google.com/?q=Düsseldorf" target="_blank" class="btn btn-dark btn-sm">
+            <i class="fa-solid fa-map-location-dot"></i> In Google Maps öffnen
+          </a>
+        </div>
+      </div>
+      <!-- To embed real map: -->
+      <!-- <iframe src="https://www.google.com/maps/embed?pb=..." style="width:100%;height:100%;border:none"></iframe> -->
+    </div>
+  </div>
+</div>
+
+<!-- CONTACT FAQ -->
+<section>
+  <div class="container">
+    <div class="text-center reveal" style="margin-bottom:56px">
+      <div class="section-label">Schnelle Antworten</div>
+      <h2 class="display-md">Häufige Fragen.</h2>
+    </div>
+
+    <div class="faq-cols">
+      <div class="faq-list reveal">
+        <div class="faq-item">
+          <button class="faq-question">Wie lange dauert eine Antwort?<span class="faq-icon">+</span></button>
+          <div class="faq-answer"><div class="faq-answer-inner">Wir antworten auf E-Mails und Kontaktformulare innerhalb von 24 Werktags-Stunden. Telefon: Mo–Fr 9–18 Uhr. WhatsApp oft noch schneller.</div></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">Kann ich eine Musterbestellung aufgeben?<span class="faq-icon">+</span></button>
+          <div class="faq-answer"><div class="faq-answer-inner">Ja! Für Bestellungen ab 10 Stück bieten wir auf Anfrage ein kostenpflichtiges Muster an. Kontaktiere uns per Formular oder Telefon.</div></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">Gibt es Mengenrabatte?<span class="faq-icon">+</span></button>
+          <div class="faq-answer"><div class="faq-answer-inner">Ja. Ab 5 Stück −5%, ab 10 Stück −10%, ab 20 Stück −15%. Für Großbestellungen über 100 Stück kontaktiere uns für ein individuelles Angebot.</div></div>
+        </div>
+      </div>
+
+      <div class="faq-list reveal reveal-delay-1">
+        <div class="faq-item">
+          <button class="faq-question">Kann ich mein Design noch nach Bestellung ändern?<span class="faq-icon">+</span></button>
+          <div class="faq-answer"><div class="faq-answer-inner">Ja, bis zur Freigabe des digitalen Korrekturabzugs. Danach ist eine Änderung leider nicht mehr möglich, da die Produktion gestartet wird.</div></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">Liefert ihr auch ins Ausland?<span class="faq-icon">+</span></button>
+          <div class="faq-answer"><div class="faq-answer-inner">Wir liefern in alle EU-Länder sowie in die Schweiz und nach Großbritannien. Versandkosten und Lieferzeiten variieren. Kontaktiere uns für ein Angebot.</div></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">Wie gehe ich bei einer Reklamation vor?<span class="faq-icon">+</span></button>
+          <div class="faq-answer"><div class="faq-answer-inner">Schreib uns an hallo@formpeak.de mit Bestellnummer und Fotos des Problems. Wir lösen jeden Fall fair und schnell — Nachproduktion oder Rückerstattung inklusive.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand-logo">FORM<span>PEAK</span></div>
+        <p class="footer-brand-desc">Individuelle Sportbekleidung für Teams, Vereine und Unternehmen. Dein Design — unsere Qualität.</p>
+        <div class="footer-social">
+          <a href="#"><i class="fa-brands fa-instagram"></i></a>
+          <a href="#"><i class="fa-brands fa-facebook"></i></a>
+          <a href="#"><i class="fa-brands fa-tiktok"></i></a>
+          <a href="#"><i class="fa-brands fa-linkedin"></i></a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Produkte</div>
+        <ul class="footer-links">
+          <li><a href="configurator.html?type=football_shirt">Fußball Trikots</a></li>
+          <li><a href="configurator.html?type=basketball_jersey">Basketball Jerseys</a></li>
+          <li><a href="configurator.html?type=tshirt">T-Shirts</a></li>
+          <li><a href="configurator.html?type=hoodie">Hoodies</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Unternehmen</div>
+        <ul class="footer-links">
+          <li><a href="about.html">Über uns</a></li>
+          <li><a href="contact.html">Kontakt</a></li>
+          <li><a href="#">Karriere</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Rechtliches</div>
+        <ul class="footer-links">
+          <li><a href="#">Datenschutz</a></li>
+          <li><a href="#">AGB</a></li>
+          <li><a href="#">Impressum</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2025 FORMPEAK GmbH. Alle Rechte vorbehalten.</div>
+      <div class="footer-legal">
+        <a href="#">Datenschutz</a>
+        <a href="#">AGB</a>
+        <a href="#">Impressum</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<div id="toast-container" class="toast-container"></div>
+
+<script src="js/supabase-client.js"></script>
+<script src="js/main.js"></script>
+<script src="js/auth.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  // Highlight today's hours row
+  const days = ['hours-sun','hours-mon','hours-tue','hours-wed','hours-thu','hours-fri','hours-sat'];
+  const todayRow = document.getElementById(days[new Date().getDay()]);
+  if (todayRow) todayRow.classList.add('today');
+
+  // Topic chips
+  let selectedTopic = 'Allgemeine Anfrage';
+  document.querySelectorAll('.topic-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.topic-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      selectedTopic = chip.dataset.topic;
+      const subjectInput = document.getElementById('c-subject');
+      if (!subjectInput.value || subjectInput.value === subjectInput.dataset.lastTopic) {
+        subjectInput.value = selectedTopic;
+        subjectInput.dataset.lastTopic = selectedTopic;
+      }
+    });
+  });
+
+  // Contact form submission
+  const form = document.getElementById('contact-form');
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('contact-submit-btn');
+    btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Wird gesendet...';
+    btn.disabled = true;
+
+    const data = {
+      topic: selectedTopic,
+      name: document.getElementById('c-name').value.trim(),
+      email: document.getElementById('c-email').value.trim(),
+      phone: document.getElementById('c-phone').value.trim(),
+      company: document.getElementById('c-company').value.trim(),
+      subject: document.getElementById('c-subject').value.trim(),
+      message: document.getElementById('c-message').value.trim(),
+      timestamp: new Date().toISOString()
+    };
+
+    // Save to Supabase
+    await window.SupabaseClient.from('contact_requests').insert([data]);
+    await new Promise(r => setTimeout(r, 1000));
+
+    form.style.display = 'none';
+    document.getElementById('contact-success').classList.add('visible');
+    UI.toast('Nachricht erfolgreich gesendet!', 'success');
+  });
+});
+</script>
+</body>
+</html>

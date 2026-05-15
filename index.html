@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FORMPEAK — Custom Sportswear</title>
+  <meta name="description" content="Deine Sportkleidung, dein Design. Individuell konfigurierte Trikots, Jerseys, T-Shirts und Hoodies für Teams, Vereine und Einzelpersonen.">
+  <meta property="og:title" content="FORMPEAK — Custom Sportswear">
+  <meta property="og:description" content="Design dein eigenes Trikot, Jersey oder T-Shirt mit unserem Online-Konfigurator.">
+
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <style>
+    /* ---- Hero ---- */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      padding-top: 72px;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 120% 80% at 70% 50%, rgba(200,255,0,0.05) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 60% at 20% 80%, rgba(200,255,0,0.03) 0%, transparent 50%);
+    }
+
+    .hero-grid-overlay {
+      position: absolute;
+      inset: 0;
+      background-image:
+        repeating-linear-gradient(0deg, transparent, transparent 79px, rgba(255,255,255,0.02) 79px, rgba(255,255,255,0.02) 80px),
+        repeating-linear-gradient(90deg, transparent, transparent 79px, rgba(255,255,255,0.02) 79px, rgba(255,255,255,0.02) 80px);
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 80px 32px;
+    }
+
+    .hero-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(200,255,0,0.1);
+      border: 1px solid rgba(200,255,0,0.3);
+      border-radius: 100px;
+      padding: 6px 14px;
+      font-family: var(--font-display);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 24px;
+    }
+
+    .hero-label::before { content:''; width:6px;height:6px;border-radius:50%;background:var(--accent);animation:blink 1.5s infinite; }
+    @keyframes blink { 0%,100%{opacity:1}50%{opacity:0.4} }
+
+    .hero-title { margin-bottom: 24px; }
+    .hero-title .line-accent { color: var(--accent); display: block; }
+
+    .hero-desc {
+      color: var(--text-secondary);
+      font-size: 1.05rem;
+      line-height: 1.7;
+      max-width: 480px;
+      margin-bottom: 40px;
+    }
+
+    .hero-actions { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+
+    .hero-stats {
+      display: flex;
+      gap: 40px;
+      margin-top: 60px;
+      padding-top: 40px;
+      border-top: 1px solid var(--border);
+    }
+
+    .stat-num {
+      font-family: var(--font-num);
+      font-size: 2.4rem;
+      color: var(--text-primary);
+      line-height: 1;
+    }
+
+    .stat-label { font-size: 0.82rem; color: var(--text-secondary); margin-top: 4px; }
+
+    /* ---- Hero Visual ---- */
+    .hero-visual {
+      position: relative;
+      height: 600px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-shirt-showcase {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .hero-shirt-main {
+      width: 280px;
+      height: 340px;
+      position: relative;
+      z-index: 3;
+      animation: floatMain 4s ease-in-out infinite;
+    }
+
+    .hero-shirt-secondary {
+      position: absolute;
+      width: 200px;
+      height: 240px;
+      opacity: 0.5;
+      animation: floatSec 4s ease-in-out infinite 0.5s;
+    }
+
+    .hero-shirt-secondary:nth-child(2) { left: 0; top: 40px; }
+    .hero-shirt-secondary:nth-child(3) { right: 0; bottom: 40px; animation-delay: 1s; }
+
+    @keyframes floatMain {
+      0%,100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-16px) rotate(2deg); }
+    }
+    @keyframes floatSec {
+      0%,100% { transform: translateY(0) rotate(4deg); }
+      50% { transform: translateY(-10px) rotate(-2deg); }
+    }
+
+    .hero-glow {
+      position: absolute;
+      width: 300px; height: 300px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(200,255,0,0.15), transparent 70%);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      animation: pulseGlow 3s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow { 0%,100%{opacity:0.6}50%{opacity:1} }
+
+    /* ---- Category Section ---- */
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .category-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+      transition: var(--transition);
+      aspect-ratio: 3/4;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .category-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, transparent 40%, rgba(0,0,0,0.9) 100%);
+      z-index: 1;
+    }
+
+    .category-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-8px);
+      box-shadow: 0 24px 64px rgba(0,0,0,0.6), 0 0 40px rgba(200,255,0,0.08);
+    }
+
+    .category-bg {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+    }
+
+    .category-bg svg { width: 100%; height: auto; max-height: 260px; opacity: 0.9; }
+
+    .category-content {
+      position: relative;
+      z-index: 2;
+      padding: 24px;
+    }
+
+    .category-tag {
+      font-family: var(--font-display);
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .category-title {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .category-desc { font-size: 0.82rem; color: var(--text-secondary); }
+
+    /* ---- How It Works ---- */
+    .how-it-works { background: var(--bg-secondary); }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 32px;
+      position: relative;
+    }
+
+    .steps-grid::before {
+      content: '';
+      position: absolute;
+      top: 32px; left: 12.5%; right: 12.5%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), var(--border), var(--border), transparent);
+    }
+
+    .step-card { text-align: center; }
+
+    .step-number {
+      width: 64px; height: 64px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-num);
+      font-size: 1.6rem;
+      color: var(--accent);
+      margin: 0 auto 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .step-title {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 10px;
+    }
+
+    .step-desc { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6; }
+
+    /* ---- Features ---- */
+    .features-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+
+    .features-list { display: flex; flex-direction: column; gap: 24px; }
+
+    .feature-item {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .feature-icon {
+      width: 44px; height: 44px;
+      border-radius: var(--radius-sm);
+      background: rgba(200,255,0,0.1);
+      border: 1px solid rgba(200,255,0,0.2);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--accent);
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .feature-title {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+
+    .feature-desc { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6; }
+
+    .features-visual {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 460px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .features-visual::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 40%, rgba(200,255,0,0.06) 0%, transparent 60%);
+    }
+
+    /* ---- Testimonials ---- */
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .testimonial-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 28px;
+      transition: var(--transition);
+    }
+
+    .testimonial-card:hover { border-color: var(--border-light); transform: translateY(-4px); }
+
+    .testimonial-stars { color: var(--accent); font-size: 0.9rem; margin-bottom: 14px; letter-spacing: 2px; }
+
+    .testimonial-text {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      line-height: 1.7;
+      margin-bottom: 20px;
+    }
+
+    .testimonial-author { display: flex; align-items: center; gap: 12px; }
+
+    .testimonial-avatar {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .testimonial-name { font-weight: 600; font-size: 0.9rem; }
+    .testimonial-role { font-size: 0.78rem; color: var(--text-muted); }
+
+    /* ---- CTA Section ---- */
+    .cta-section {
+      background: var(--accent);
+      padding: 100px 0;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-section::before {
+      content: 'FORMPEAK';
+      position: absolute;
+      font-family: var(--font-display);
+      font-size: 18vw;
+      font-weight: 900;
+      color: rgba(0,0,0,0.06);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .cta-content { position: relative; z-index: 1; }
+    .cta-title { font-family: var(--font-display); font-size: clamp(2.5rem, 6vw, 5rem); font-weight: 900; text-transform: uppercase; color: #000; margin-bottom: 16px; }
+    .cta-desc { color: rgba(0,0,0,0.6); font-size: 1rem; max-width: 440px; margin: 0 auto 32px; }
+    .btn-cta-dark { background: #000; color: var(--accent); padding: 18px 44px; font-size: 1rem; }
+    .btn-cta-dark:hover { background: #111; transform: translateY(-2px); }
+
+    /* ---- Section Header ---- */
+    .section-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 60px;
+    }
+
+    .section-label {
+      font-family: var(--font-display);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    /* ---- Trust Bar ---- */
+    .trust-bar {
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 24px 0;
+    }
+
+    .trust-items {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 60px;
+      flex-wrap: wrap;
+    }
+
+    .trust-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+    }
+
+    .trust-item i { color: var(--accent); font-size: 1rem; }
+
+    /* ---- FAQ ---- */
+    .faq-list { max-width: 720px; margin: 0 auto; }
+
+    .faq-item {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .faq-question {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 0;
+      background: none;
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .faq-icon {
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+      color: var(--accent);
+      flex-shrink: 0;
+      transition: var(--transition);
+    }
+
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease;
+    }
+
+    .faq-answer-inner {
+      padding-bottom: 20px;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 1024px) {
+      .hero-content { grid-template-columns: 1fr; padding: 60px 24px; }
+      .hero-visual { display: none; }
+      .categories-grid { grid-template-columns: 1fr 1fr; }
+      .steps-grid { grid-template-columns: 1fr 1fr; }
+      .steps-grid::before { display: none; }
+      .features-grid { grid-template-columns: 1fr; }
+      .testimonials-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .categories-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== NAVIGATION ===== -->
+<nav class="nav" id="main-nav">
+  <a href="index.html" class="nav-logo">FORM<span>PEAK</span></a>
+
+  <ul class="nav-links">
+    <li><a href="index.html" class="active">Home</a></li>
+    <li><a href="configurator.html">Konfigurator</a></li>
+    <li><a href="about.html">Über uns</a></li>
+    <li><a href="contact.html">Kontakt</a></li>
+    <li id="nav-login-link"><a href="account.html">Login</a></li>
+    <li id="nav-account-link" style="display:none"><a href="account.html">Mein Konto</a></li>
+  </ul>
+
+  <div class="nav-actions">
+    <a href="account.html" class="nav-icon-btn" id="nav-user-btn" title="Konto">
+      <i class="fa-regular fa-user"></i>
+    </a>
+    <a href="#" class="nav-icon-btn" id="nav-cart-btn" title="Warenkorb" style="position:relative">
+      <i class="fa-solid fa-bag-shopping"></i>
+      <span id="cart-count" style="position:absolute;top:-4px;right:-4px;background:var(--accent);color:#000;width:16px;height:16px;border-radius:50%;font-size:0.6rem;font-weight:700;display:none;align-items:center;justify-content:center;font-family:var(--font-display)"></span>
+    </a>
+    <a href="configurator.html" class="btn btn-primary btn-sm">Jetzt designen</a>
+  </div>
+
+  <button class="nav-hamburger" id="hamburger" aria-label="Menü" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobile-menu">
+  <a href="index.html">Home</a>
+  <a href="configurator.html">Konfigurator</a>
+  <a href="about.html">Über uns</a>
+  <a href="contact.html">Kontakt</a>
+  <a href="account.html">Mein Konto</a>
+  <a href="configurator.html" class="btn btn-primary" style="text-align:center;margin-top:16px">Jetzt designen</a>
+</div>
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid-overlay"></div>
+
+  <div class="hero-content">
+    <div class="hero-text">
+      <div class="hero-label">
+        <span></span> Online-Konfigurator
+      </div>
+
+      <h1 class="display-xl hero-title">
+        Dein Sport.<br>
+        Dein<br>
+        <span class="line-accent">Design.</span>
+      </h1>
+
+      <p class="hero-desc">
+        Gestalte dein individuelles Trikot, Jersey, T-Shirt oder Hoodie — 
+        komplett online. Für Teams, Vereine und Einzelpersonen. 
+        Druckqualität, die überzeugt.
+      </p>
+
+      <div class="hero-actions">
+        <a href="configurator.html" class="btn btn-primary btn-lg">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          Design starten
+        </a>
+        <a href="#categories" class="btn btn-outline btn-lg">
+          Kollektionen
+        </a>
+      </div>
+
+      <div class="hero-stats">
+        <div class="stat">
+          <div class="stat-num" data-counter="12000" data-suffix="+">0+</div>
+          <div class="stat-label">Designs erstellt</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num" data-counter="850" data-suffix="+">0+</div>
+          <div class="stat-label">Teams & Vereine</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num" data-counter="4.9" data-suffix="★" data-decimals="1">0★</div>
+          <div class="stat-label">Kundenbewertung</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="hero-glow"></div>
+      <div class="hero-shirt-showcase">
+        <!-- Left secondary shirt (basketball) -->
+        <div class="hero-shirt-secondary">
+          <svg viewBox="0 0 340 400" xmlns="http://www.w3.org/2000/svg">
+            <path d="M90 60 L70 100 L70 320 L270 320 L270 100 L250 60 Z" fill="#c8321e" filter="url(#shh)"/>
+            <defs><filter id="shh"><feDropShadow dx="0" dy="8" stdDeviation="12" flood-opacity="0.5"/></filter></defs>
+            <path d="M130 60 Q170 90 210 60" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+            <text x="170" y="220" text-anchor="middle" font-family="Bebas Neue" font-size="80" fill="white" opacity="0.9">23</text>
+          </svg>
+        </div>
+
+        <!-- Main shirt (football) -->
+        <div class="hero-shirt-main">
+          <svg viewBox="0 0 340 400" xmlns="http://www.w3.org/2000/svg">
+            <defs><filter id="shm"><feDropShadow dx="0" dy="12" stdDeviation="20" flood-opacity="0.6"/></filter></defs>
+            <path d="M80 70 L40 120 L60 140 L80 115 L80 320 L260 320 L260 115 L280 140 L300 120 L260 70 Z" fill="#1a3a6e" filter="url(#shm)"/>
+            <path d="M140 70 Q170 50 200 70 L200 90 Q170 75 140 90 Z" fill="#C8FF00"/>
+            <path d="M80 70 L40 120 L60 140 L80 115 L80 90 Z" fill="#C8FF00"/>
+            <path d="M260 70 L300 120 L280 140 L260 115 L260 90 Z" fill="#C8FF00"/>
+            <!-- Sponsor area -->
+            <rect x="130" y="110" width="80" height="30" rx="4" fill="rgba(200,255,0,0.2)"/>
+            <text x="170" y="130" text-anchor="middle" font-family="Barlow Condensed" font-size="14" fill="#C8FF00" font-weight="700">FORMPEAK</text>
+            <!-- Number -->
+            <text x="170" y="260" text-anchor="middle" font-family="Bebas Neue" font-size="100" fill="white" opacity="0.95">7</text>
+          </svg>
+        </div>
+
+        <!-- Right secondary (hoodie) -->
+        <div class="hero-shirt-secondary">
+          <svg viewBox="0 0 340 420" xmlns="http://www.w3.org/2000/svg">
+            <defs><filter id="shh2"><feDropShadow dx="0" dy="8" stdDeviation="12" flood-opacity="0.5"/></filter></defs>
+            <path d="M80 110 L40 150 L50 175 L80 155 L80 360 L260 360 L260 155 L290 175 L300 150 L260 110 Z" fill="#2a2a2a" filter="url(#shh2)"/>
+            <path d="M130 50 Q100 50 90 80 L80 110 L260 110 L250 80 Q240 50 210 50 Q170 40 130 50 Z" fill="#333"/>
+            <text x="170" y="250" text-anchor="middle" font-family="Barlow Condensed" font-size="32" fill="#C8FF00" font-weight="900">CUSTOM</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TRUST BAR ===== -->
+<div class="trust-bar">
+  <div class="trust-items">
+    <div class="trust-item"><i class="fa-solid fa-truck-fast"></i> Express-Lieferung in 7–10 Tagen</div>
+    <div class="trust-item"><i class="fa-solid fa-palette"></i> Unbegrenzte Farben & Designs</div>
+    <div class="trust-item"><i class="fa-solid fa-shield-halved"></i> 100% Druckgarantie</div>
+    <div class="trust-item"><i class="fa-solid fa-rotate-left"></i> Korrekturscheck inklusive</div>
+    <div class="trust-item"><i class="fa-solid fa-tag"></i> Ab 1 Stück bestellbar</div>
+  </div>
+</div>
+
+<!-- ===== CATEGORIES ===== -->
+<section id="categories">
+  <div class="container-wide">
+    <div class="section-header reveal">
+      <div>
+        <div class="section-label">Kollektionen</div>
+        <h2 class="display-md">Was willst du<br>designen?</h2>
+      </div>
+      <a href="configurator.html" class="btn btn-outline">Alle ansehen <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+
+    <div class="categories-grid">
+      <a href="configurator.html?type=football_shirt" class="category-card reveal">
+        <div class="category-bg">
+          <svg viewBox="0 0 340 400" xmlns="http://www.w3.org/2000/svg">
+            <path d="M80 70 L40 120 L60 140 L80 115 L80 320 L260 320 L260 115 L280 140 L300 120 L260 70 Z" fill="#1a3a6e"/>
+            <path d="M140 70 Q170 50 200 70 L200 90 Q170 75 140 90 Z" fill="#C8FF00"/>
+            <path d="M80 70 L40 120 L60 140 L80 115 L80 90 Z" fill="#C8FF00"/>
+            <path d="M260 70 L300 120 L280 140 L260 115 L260 90 Z" fill="#C8FF00"/>
+            <text x="170" y="255" text-anchor="middle" font-family="Bebas Neue" font-size="90" fill="white">10</text>
+          </svg>
+        </div>
+        <div class="category-content">
+          <div class="category-tag">Fußball</div>
+          <div class="category-title">Trikots & Shorts</div>
+          <div class="category-desc">Professionell. Leicht. Individuell.</div>
+        </div>
+      </a>
+
+      <a href="configurator.html?type=basketball_jersey" class="category-card reveal reveal-delay-1">
+        <div class="category-bg">
+          <svg viewBox="0 0 340 400" xmlns="http://www.w3.org/2000/svg">
+            <path d="M90 60 L70 100 L70 320 L270 320 L270 100 L250 60 Z" fill="#c8321e"/>
+            <path d="M130 60 Q170 90 210 60" fill="none" stroke="white" stroke-width="8" stroke-linecap="round"/>
+            <text x="170" y="230" text-anchor="middle" font-family="Bebas Neue" font-size="100" fill="white">23</text>
+          </svg>
+        </div>
+        <div class="category-content">
+          <div class="category-tag">Basketball</div>
+          <div class="category-title">Jerseys & Shorts</div>
+          <div class="category-desc">Stylisch auf und neben dem Court.</div>
+        </div>
+      </a>
+
+      <a href="configurator.html?type=tshirt" class="category-card reveal reveal-delay-2">
+        <div class="category-bg">
+          <svg viewBox="0 0 340 400" xmlns="http://www.w3.org/2000/svg">
+            <path d="M90 75 L50 110 L50 140 L80 125 L80 320 L260 320 L260 125 L290 140 L290 110 L250 75 Z" fill="#1a1a1a"/>
+            <path d="M140 75 Q170 55 200 75" fill="none" stroke="#333" stroke-width="8" stroke-linecap="round"/>
+            <text x="170" y="220" text-anchor="middle" font-family="Barlow Condensed" font-size="36" fill="#C8FF00" font-weight="900">YOUR BRAND</text>
+          </svg>
+        </div>
+        <div class="category-content">
+          <div class="category-tag">Streetwear</div>
+          <div class="category-title">T-Shirts & Hoodies</div>
+          <div class="category-desc">Casual. Hochwertig. Unverwechselbar.</div>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== HOW IT WORKS ===== -->
+<section class="how-it-works">
+  <div class="container">
+    <div class="text-center reveal" style="margin-bottom:60px">
+      <div class="section-label">So funktioniert's</div>
+      <h2 class="display-md">In 4 Schritten<br>zum perfekten Design</h2>
+    </div>
+
+    <div class="steps-grid">
+      <div class="step-card reveal">
+        <div class="step-number">01</div>
+        <h3 class="step-title">Produkt wählen</h3>
+        <p class="step-desc">Wähle dein Kleidungsstück — Trikot, Jersey, T-Shirt oder Hoodie. Fußball, Basketball oder Streetwear.</p>
+      </div>
+      <div class="step-card reveal reveal-delay-1">
+        <div class="step-number">02</div>
+        <h3 class="step-title">Design erstellen</h3>
+        <p class="step-desc">Füge Farben, Texte, Logos und Icons hinzu. Verschiebe, drehe und skaliere alles frei — vorne, hinten und seitlich.</p>
+      </div>
+      <div class="step-card reveal reveal-delay-2">
+        <div class="step-number">03</div>
+        <h3 class="step-title">Größe & Menge</h3>
+        <p class="step-desc">Wähle Größen und Anzahl. Ab 1 Stück. Je mehr, desto günstiger — Teambestellungen bis 500 Stück.</p>
+      </div>
+      <div class="step-card reveal reveal-delay-3">
+        <div class="step-number">04</div>
+        <h3 class="step-title">Bestellen</h3>
+        <p class="step-desc">Design prüfen, Zusammenfassung abrufen und bestellen. Produktion & Lieferung in 7–10 Werktagen.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FEATURES ===== -->
+<section>
+  <div class="container">
+    <div class="features-grid">
+      <div class="reveal">
+        <div class="section-label">Warum FORMPEAK</div>
+        <h2 class="display-md" style="margin-bottom:40px">Alles was du<br>brauchst.</h2>
+        <div class="features-list">
+          <div class="feature-item">
+            <div class="feature-icon"><i class="fa-solid fa-layer-group"></i></div>
+            <div>
+              <div class="feature-title">Echtzeit-Konfigurator</div>
+              <p class="feature-desc">Sieh dein Design sofort — Live-Vorschau vorne, hinten und seitlich. Drag & Drop für alle Elemente.</p>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon"><i class="fa-solid fa-image"></i></div>
+            <div>
+              <div class="feature-title">Hochauflösende Grafiken</div>
+              <p class="feature-desc">Lade eigene Logos und Bilder hoch. Automatische Qualitätsprüfung für perfekte Druckergebnisse.</p>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon"><i class="fa-solid fa-font"></i></div>
+            <div>
+              <div class="feature-title">Typographie & Icons</div>
+              <p class="feature-desc">Wähle aus Schriften und Icons. Namen, Nummern, Slogans — alles frei platzierbar.</p>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon"><i class="fa-solid fa-users"></i></div>
+            <div>
+              <div class="feature-title">Teambestellungen</div>
+              <p class="feature-desc">Verschiedene Größen, ein Design. Übersichtstabelle für dein Team oder deinen Verein.</p>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon"><i class="fa-solid fa-print"></i></div>
+            <div>
+              <div class="feature-title">Druckfertige Ausgabe</div>
+              <p class="feature-desc">Nach dem Design erhältst du eine detaillierte Druckübersicht für die Produktion.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="features-visual reveal reveal-delay-1">
+        <svg viewBox="0 0 340 400" xmlns="http://www.w3.org/2000/svg" width="280">
+          <defs>
+            <filter id="f1"><feDropShadow dx="0" dy="16" stdDeviation="24" flood-opacity="0.4"/></filter>
+            <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#1a3a6e"/>
+              <stop offset="100%" stop-color="#0a1a3e"/>
+            </linearGradient>
+          </defs>
+          <path d="M80 70 L40 120 L60 140 L80 115 L80 320 L260 320 L260 115 L280 140 L300 120 L260 70 Z" fill="url(#g1)" filter="url(#f1)"/>
+          <path d="M140 70 Q170 50 200 70 L200 90 Q170 75 140 90 Z" fill="#C8FF00"/>
+          <path d="M80 70 L40 120 L60 140 L80 115 L80 90 Z" fill="#C8FF00"/>
+          <path d="M260 70 L300 120 L280 140 L260 115 L260 90 Z" fill="#C8FF00"/>
+          <rect x="135" y="112" width="70" height="22" rx="4" fill="rgba(200,255,0,0.15)" stroke="rgba(200,255,0,0.4)" stroke-width="1"/>
+          <text x="170" y="128" text-anchor="middle" font-family="Barlow Condensed" font-size="11" fill="#C8FF00" font-weight="700">FORMPEAK FC</text>
+          <text x="170" y="258" text-anchor="middle" font-family="Bebas Neue" font-size="100" fill="white">7</text>
+          <text x="170" y="305" text-anchor="middle" font-family="Barlow Condensed" font-size="20" fill="rgba(255,255,255,0.5)" font-weight="700">SCHMIDT</text>
+        </svg>
+        <div style="position:absolute;top:16px;right:16px;display:flex;flex-direction:column;gap:8px">
+          <div style="background:rgba(200,255,0,0.12);border:1px solid rgba(200,255,0,0.3);border-radius:8px;padding:8px 12px;font-family:var(--font-display);font-size:0.7rem;font-weight:700;color:var(--accent);letter-spacing:0.08em">✓ LIVE VORSCHAU</div>
+          <div style="background:rgba(0,0,0,0.5);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-family:var(--font-display);font-size:0.7rem;font-weight:700;color:var(--text-secondary);letter-spacing:0.08em">↔ DRAG & DROP</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TESTIMONIALS ===== -->
+<section style="background:var(--bg-secondary)">
+  <div class="container">
+    <div class="text-center reveal" style="margin-bottom:60px">
+      <div class="section-label">Kundenstimmen</div>
+      <h2 class="display-md">Was unsere Kunden<br>sagen.</h2>
+    </div>
+
+    <div class="testimonials-grid">
+      <div class="testimonial-card reveal">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"Absolut top! Unsere Vereinstrikots sahen genau so aus wie im Konfigurator. Einfache Bedienung, schnelle Lieferung. Klare Empfehlung!"</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">MK</div>
+          <div>
+            <div class="testimonial-name">Max Krüger</div>
+            <div class="testimonial-role">FC Sonnenberg, Vereinsvorsitzender</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testimonial-card reveal reveal-delay-1">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"Haben für unser Basketball-Team 25 Jerseys bestellt. Der Prozess war super einfach, das Ergebnis professionell. Werden wieder bestellen!"</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">LH</div>
+          <div>
+            <div class="testimonial-name">Lisa Heinemann</div>
+            <div class="testimonial-role">Rhein Rockets Basketball</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testimonial-card reveal reveal-delay-2">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"Die Druckqualität ist fantastisch. Haben unsere Firmen-T-Shirts und Hoodies hier gestaltet. Alle Mitarbeiter waren begeistert!"</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">TW</div>
+          <div>
+            <div class="testimonial-name">Thomas Weber</div>
+            <div class="testimonial-role">Weber Solutions GmbH</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FAQ ===== -->
+<section>
+  <div class="container">
+    <div class="text-center reveal" style="margin-bottom:60px">
+      <div class="section-label">Häufige Fragen</div>
+      <h2 class="display-md">Alles klar?</h2>
+    </div>
+
+    <div class="faq-list reveal">
+      <div class="faq-item">
+        <button class="faq-question">
+          Ab wie vielen Stück kann ich bestellen?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">Bereits ab 1 Stück! Es gibt keine Mindestbestellmenge. Bei größeren Mengen (5+, 10+, 20+) erhältst du automatisch attraktive Mengenrabatte.</div>
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question">
+          Wie lange dauert die Lieferung?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">Die Standardlieferzeit beträgt 7–10 Werktage ab Bestellbestätigung. Express-Optionen für 3–5 Werktage sind auf Anfrage möglich.</div>
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question">
+          Welche Bildformate werden für Logos akzeptiert?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">Wir empfehlen PNG (mit transparentem Hintergrund) oder hochauflösende JPEGs (min. 800×800 Pixel). Der Konfigurator prüft die Qualität automatisch.</div>
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question">
+          Kann ich ein gespeichertes Design später bearbeiten?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">Ja! Mit einem kostenlosen Konto kannst du deine Designs speichern und jederzeit weiterbearbeiten oder erneut bestellen.</div>
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question">
+          Gibt es einen Korrekturabzug?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">Ja, nach jeder Bestellung erhältst du einen digitalen Korrekturabzug (Druckdatei-Vorschau) zur Freigabe, bevor die Produktion startet.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CTA ===== -->
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-content">
+      <h2 class="cta-title">Bereit für dein<br>Design?</h2>
+      <p class="cta-desc">Starte jetzt kostenlos und ohne Konto. Bezahlung nur beim Bestellen.</p>
+      <a href="configurator.html" class="btn btn-cta-dark btn-lg">
+        <i class="fa-solid fa-wand-magic-sparkles"></i>
+        Konfigurator öffnen
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand-logo">FORM<span>PEAK</span></div>
+        <p class="footer-brand-desc">Individuelle Sportbekleidung für Teams, Vereine und Unternehmen. Dein Design — unsere Qualität.</p>
+        <div class="footer-social">
+          <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+          <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a>
+          <a href="#" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+          <a href="#" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
+        </div>
+      </div>
+
+      <div>
+        <div class="footer-col-title">Produkte</div>
+        <ul class="footer-links">
+          <li><a href="configurator.html?type=football_shirt">Fußball Trikots</a></li>
+          <li><a href="configurator.html?type=football_shorts">Fußball Shorts</a></li>
+          <li><a href="configurator.html?type=basketball_jersey">Basketball Jerseys</a></li>
+          <li><a href="configurator.html?type=basketball_shorts">Basketball Shorts</a></li>
+          <li><a href="configurator.html?type=tshirt">T-Shirts</a></li>
+          <li><a href="configurator.html?type=hoodie">Hoodies</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="footer-col-title">Unternehmen</div>
+        <ul class="footer-links">
+          <li><a href="about.html">Über uns</a></li>
+          <li><a href="contact.html">Kontakt</a></li>
+          <li><a href="#">Karriere</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Presse</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="footer-col-title">Support</div>
+        <ul class="footer-links">
+          <li><a href="#">FAQ</a></li>
+          <li><a href="#">Versand & Lieferung</a></li>
+          <li><a href="#">Rücksendungen</a></li>
+          <li><a href="#">Größentabelle</a></li>
+          <li><a href="#">Druckqualität</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2025 FORMPEAK GmbH. Alle Rechte vorbehalten.</div>
+      <div class="footer-legal">
+        <a href="#">Datenschutz</a>
+        <a href="#">AGB</a>
+        <a href="#">Impressum</a>
+        <a href="#">Cookies</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- Cookie Banner -->
+<div id="cookie-banner" style="display:none" class="cookie-banner">
+  <div class="cookie-title">🍪 Cookies</div>
+  <p class="cookie-text">Wir nutzen Cookies für eine bessere Nutzererfahrung und Analyse. Mehr in unserer <a href="#" style="color:var(--accent)">Datenschutzerklärung</a>.</p>
+  <div class="cookie-actions">
+    <button class="btn btn-primary btn-sm" data-action="accept-cookies">Akzeptieren</button>
+    <button class="btn btn-ghost btn-sm" data-action="decline-cookies">Ablehnen</button>
+  </div>
+</div>
+
+<div id="toast-container" class="toast-container"></div>
+
+<script src="js/supabase-client.js"></script>
+<script src="js/main.js"></script>
+<script src="js/auth.js"></script>
+</body>
+</html>

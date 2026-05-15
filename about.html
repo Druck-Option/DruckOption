@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Über uns — FORMPEAK</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    /* ---- About Hero ---- */
+    .about-hero {
+      min-height: 70vh;
+      display: flex;
+      align-items: center;
+      padding-top: 72px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .about-hero::before {
+      content: 'FORMPEAK';
+      position: absolute;
+      font-family: var(--font-display);
+      font-size: 22vw;
+      font-weight: 900;
+      color: rgba(255,255,255,0.02);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      white-space: nowrap;
+      pointer-events: none;
+      letter-spacing: -0.02em;
+    }
+
+    .about-hero-content { position: relative; z-index: 1; }
+
+    /* ---- Story Section ---- */
+    .story-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+
+    .story-text p {
+      color: var(--text-secondary);
+      line-height: 1.8;
+      margin-bottom: 16px;
+    }
+
+    .story-text p strong { color: var(--text-primary); }
+
+    .story-visual {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 400px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .story-visual::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 40%, rgba(200,255,0,0.05), transparent 60%);
+    }
+
+    /* ---- Values ---- */
+    .values-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .value-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      transition: var(--transition);
+    }
+
+    .value-card:hover { border-color: rgba(200,255,0,0.3); transform: translateY(-4px); }
+
+    .value-icon {
+      width: 52px; height: 52px;
+      border-radius: var(--radius-sm);
+      background: rgba(200,255,0,0.08);
+      border: 1px solid rgba(200,255,0,0.15);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--accent);
+      font-size: 1.2rem;
+      margin-bottom: 20px;
+    }
+
+    .value-title {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .value-desc { color: var(--text-secondary); font-size: 0.88rem; line-height: 1.7; }
+
+    /* ---- Team ---- */
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+
+    .team-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      text-align: center;
+      transition: var(--transition);
+    }
+
+    .team-card:hover { border-color: rgba(200,255,0,0.2); transform: translateY(-4px); }
+
+    .team-avatar {
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      background: var(--bg-input);
+      border: 2px solid var(--border-light);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin: 0 auto 16px;
+    }
+
+    .team-name { font-weight: 600; font-size: 0.95rem; margin-bottom: 4px; }
+    .team-role { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 12px; }
+    .team-bio { font-size: 0.78rem; color: var(--text-secondary); line-height: 1.6; }
+
+    /* ---- Stats ---- */
+    .stats-section { background: var(--accent); padding: 80px 0; }
+    .stats-inner { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+
+    .stat-block { text-align: center; }
+    .stat-block .num { font-family: var(--font-num); font-size: 3.5rem; color: #000; line-height: 1; margin-bottom: 8px; }
+    .stat-block .lbl { font-family: var(--font-display); font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(0,0,0,0.6); }
+
+    /* ---- Partners / Certs ---- */
+    .certs-grid {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 48px;
+      flex-wrap: wrap;
+    }
+
+    .cert-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+    }
+
+    .cert-icon {
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--accent);
+      font-size: 1.4rem;
+    }
+
+    @media (max-width: 1024px) {
+      .story-grid { grid-template-columns: 1fr; }
+      .story-visual { min-height: 280px; }
+      .values-grid { grid-template-columns: 1fr 1fr; }
+      .team-grid { grid-template-columns: 1fr 1fr; }
+      .stats-inner { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .values-grid { grid-template-columns: 1fr; }
+      .team-grid { grid-template-columns: 1fr 1fr; }
+      .stats-inner { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== NAVIGATION ===== -->
+<nav class="nav" id="main-nav">
+  <a href="index.html" class="nav-logo">FORM<span>PEAK</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="configurator.html">Konfigurator</a></li>
+    <li><a href="about.html" class="active">Über uns</a></li>
+    <li><a href="contact.html">Kontakt</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="account.html" class="nav-icon-btn" title="Konto"><i class="fa-regular fa-user"></i></a>
+    <a href="configurator.html" class="btn btn-primary btn-sm">Jetzt designen</a>
+  </div>
+  <button class="nav-hamburger" id="hamburger"><span></span><span></span><span></span></button>
+</nav>
+
+<div class="mobile-menu" id="mobile-menu">
+  <a href="index.html">Home</a>
+  <a href="configurator.html">Konfigurator</a>
+  <a href="about.html">Über uns</a>
+  <a href="contact.html">Kontakt</a>
+</div>
+
+<!-- ===== HERO ===== -->
+<section class="about-hero">
+  <div class="container about-hero-content">
+    <div class="page-hero-label reveal">Über FORMPEAK</div>
+    <h1 class="display-xl reveal reveal-delay-1">
+      Wir lieben<br>
+      <span class="text-accent">Sport.</span><br>
+      Wir lieben Design.
+    </h1>
+    <p class="reveal reveal-delay-2" style="color:var(--text-secondary);font-size:1.1rem;max-width:560px;margin-top:24px;line-height:1.7">
+      FORMPEAK wurde gegründet, weil wir glauben: Jedes Team, jeder Athlet und jeder Verein verdient ein Trikot, das wirklich zu ihm gehört.
+    </p>
+  </div>
+</section>
+
+<!-- ===== OUR STORY ===== -->
+<section>
+  <div class="container">
+    <div class="story-grid">
+      <div class="story-text reveal">
+        <div class="section-label">Unsere Geschichte</div>
+        <h2 class="display-md" style="margin-bottom:28px">Gegründet aus<br>Leidenschaft.</h2>
+        <p>2019 begann alles auf einem Düsseldorfer Fußballfeld. Unser Gründer <strong>Felix Müller</strong> war es leid, unpersönliche Massenware zu tragen — oder Wochen auf individuelle Designs zu warten.</p>
+        <p>Er hatte eine Vision: Ein Tool, das es <strong>jedem ermöglicht, innerhalb von Minuten professionelle Sportkleidung zu gestalten</strong> — ohne Designkenntnisse, ohne Mindestbestellmengen, ohne Kompromisse.</p>
+        <p>Heute beliefert FORMPEAK über <strong>850 Teams, Vereine und Unternehmen</strong> in ganz Deutschland, Österreich und der Schweiz. Unser Konfigurator wird täglich von Tausenden genutzt.</p>
+        <p>Was uns antreibt: <strong>Dein perfektes Design.</strong></p>
+        <div class="mt-40">
+          <a href="configurator.html" class="btn btn-primary">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Selbst erleben
+          </a>
+        </div>
+      </div>
+
+      <div class="story-visual reveal reveal-delay-1">
+        <svg viewBox="0 0 340 420" xmlns="http://www.w3.org/2000/svg" width="240" style="position:relative;z-index:1;filter:drop-shadow(0 20px 60px rgba(200,255,0,0.12))">
+          <defs>
+            <linearGradient id="aboutG" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#1a3a6e"/>
+              <stop offset="100%" stop-color="#0d1f45"/>
+            </linearGradient>
+          </defs>
+          <path d="M80 110 L40 150 L50 175 L80 155 L80 360 L260 360 L260 155 L290 175 L300 150 L260 110 Z" fill="url(#aboutG)"/>
+          <path d="M130 50 Q100 50 90 80 L80 110 L130 110 Q130 70 170 68 Q210 70 210 110 L260 110 L250 80 Q240 50 210 50 Z" fill="#1e2a45"/>
+          <path d="M80 110 L40 150 L50 175 L80 155 L80 130 Z" fill="#C8FF00" opacity="0.9"/>
+          <path d="M260 110 L300 150 L290 175 L260 155 L260 130 Z" fill="#C8FF00" opacity="0.9"/>
+          <text x="170" y="245" text-anchor="middle" font-family="Barlow Condensed" font-size="40" fill="#C8FF00" font-weight="900">FORMPEAK</text>
+          <text x="170" y="285" text-anchor="middle" font-family="Barlow Condensed" font-size="20" fill="rgba(255,255,255,0.4)" font-weight="700">EST. 2019</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== STATS ===== -->
+<div class="stats-section">
+  <div class="container">
+    <div class="stats-inner">
+      <div class="stat-block">
+        <div class="num" data-counter="12000" data-suffix="+">0+</div>
+        <div class="lbl">Designs erstellt</div>
+      </div>
+      <div class="stat-block">
+        <div class="num" data-counter="850" data-suffix="+">0+</div>
+        <div class="lbl">Teams & Vereine</div>
+      </div>
+      <div class="stat-block">
+        <div class="num" data-counter="6" data-suffix="">0</div>
+        <div class="lbl">Jahre Erfahrung</div>
+      </div>
+      <div class="stat-block">
+        <div class="num" data-counter="99" data-suffix="%">0%</div>
+        <div class="lbl">Kundenzufriedenheit</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== VALUES ===== -->
+<section>
+  <div class="container">
+    <div class="text-center reveal" style="margin-bottom:60px">
+      <div class="section-label">Was uns ausmacht</div>
+      <h2 class="display-md">Unsere Werte.</h2>
+    </div>
+
+    <div class="values-grid">
+      <div class="value-card reveal">
+        <div class="value-icon"><i class="fa-solid fa-star"></i></div>
+        <div class="value-title">Qualität ohne Kompromiss</div>
+        <p class="value-desc">Jedes Produkt wird mit höchsten Ansprüchen hergestellt. Sublimationsdruck der neuesten Generation für gestochen scharfe, waschbeständige Ergebnisse.</p>
+      </div>
+      <div class="value-card reveal reveal-delay-1">
+        <div class="value-icon"><i class="fa-solid fa-users"></i></div>
+        <div class="value-title">Kundenorientierung</div>
+        <p class="value-desc">Von Einzelpersonen bis zu Großvereinen — wir behandeln jeden Auftrag mit der gleichen Sorgfalt. Persönlicher Support ist kein Extra, sondern Standard.</p>
+      </div>
+      <div class="value-card reveal reveal-delay-2">
+        <div class="value-icon"><i class="fa-solid fa-leaf"></i></div>
+        <div class="value-title">Nachhaltigkeit</div>
+        <p class="value-desc">Wir produzieren auf Bestellung — kein Lagerbestand, keine Verschwendung. Recycelte Materialien und CO₂-kompensierter Versand in Vorbereitung für 2026.</p>
+      </div>
+      <div class="value-card reveal">
+        <div class="value-icon"><i class="fa-solid fa-bolt"></i></div>
+        <div class="value-title">Geschwindigkeit</div>
+        <p class="value-desc">Konfigurieren, bestellen, empfangen. Standardlieferung in 7–10 Werktagen. Expressoption verfügbar. Weil dein Team nicht warten soll.</p>
+      </div>
+      <div class="value-card reveal reveal-delay-1">
+        <div class="value-icon"><i class="fa-solid fa-shield-halved"></i></div>
+        <div class="value-title">Transparenz</div>
+        <p class="value-desc">Faire Preise, klare Kommunikation. Keine versteckten Kosten. Digitaler Korrekturabzug inklusive — du siehst, was du bekommst.</p>
+      </div>
+      <div class="value-card reveal reveal-delay-2">
+        <div class="value-icon"><i class="fa-solid fa-palette"></i></div>
+        <div class="value-title">Kreative Freiheit</div>
+        <p class="value-desc">Dein Design, deine Regeln. Unbegrenzte Farben, Texte, Logos, Icons. Unser Konfigurator macht Profis aus jedem.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TEAM ===== -->
+<section style="background:var(--bg-secondary)">
+  <div class="container">
+    <div class="text-center reveal" style="margin-bottom:60px">
+      <div class="section-label">Das Team</div>
+      <h2 class="display-md">Menschen hinter<br>FORMPEAK.</h2>
+    </div>
+
+    <div class="team-grid">
+      <div class="team-card reveal">
+        <div class="team-avatar">FM</div>
+        <div class="team-name">Felix Müller</div>
+        <div class="team-role">CEO & Gründer</div>
+        <div class="team-bio">Fußballfan, Tüftler, Unternehmer. Gründete FORMPEAK 2019 nach Jahren in der Sportartikelindustrie.</div>
+      </div>
+      <div class="team-card reveal reveal-delay-1">
+        <div class="team-avatar">SB</div>
+        <div class="team-name">Sarah Beck</div>
+        <div class="team-role">Head of Design</div>
+        <div class="team-bio">10 Jahre Erfahrung in Sportbrand-Design. Verantwortet alle Vorlagen und das visuelle System des Konfigurators.</div>
+      </div>
+      <div class="team-card reveal reveal-delay-2">
+        <div class="team-avatar">TK</div>
+        <div class="team-name">Thomas Klein</div>
+        <div class="team-role">Head of Production</div>
+        <div class="team-bio">Textilprofi mit 15 Jahren Erfahrung. Sorgt dafür, dass jedes Stück die Qualitätsprüfung besteht.</div>
+      </div>
+      <div class="team-card reveal reveal-delay-3">
+        <div class="team-avatar">LR</div>
+        <div class="team-name">Laura Richter</div>
+        <div class="team-role">Customer Success</div>
+        <div class="team-bio">Zuständig für die Zufriedenheit jedes Kunden — von der ersten Anfrage bis zur Lieferung.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CERTIFICATIONS ===== -->
+<section>
+  <div class="container">
+    <div class="text-center reveal" style="margin-bottom:48px">
+      <div class="section-label">Qualität & Sicherheit</div>
+      <h2 class="display-md">Zertifiziert &<br>geprüft.</h2>
+    </div>
+
+    <div class="certs-grid reveal">
+      <div class="cert-item">
+        <div class="cert-icon"><i class="fa-solid fa-award"></i></div>
+        <div>ISO 9001:2015</div>
+      </div>
+      <div class="cert-item">
+        <div class="cert-icon"><i class="fa-solid fa-lock"></i></div>
+        <div>SSL Verschlüsselung</div>
+      </div>
+      <div class="cert-item">
+        <div class="cert-icon"><i class="fa-solid fa-shield-halved"></i></div>
+        <div>DSGVO-konform</div>
+      </div>
+      <div class="cert-item">
+        <div class="cert-icon"><i class="fa-solid fa-recycle"></i></div>
+        <div>Nachhaltige Produktion</div>
+      </div>
+      <div class="cert-item">
+        <div class="cert-icon"><i class="fa-solid fa-truck-fast"></i></div>
+        <div>DHL-Versandpartner</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CTA ===== -->
+<section style="background:var(--bg-secondary);border-top:1px solid var(--border)">
+  <div class="container text-center">
+    <div class="section-label reveal">Bereit?</div>
+    <h2 class="display-md reveal reveal-delay-1" style="margin-bottom:20px">Werde Teil der<br><span class="text-accent">FORMPEAK-Familie.</span></h2>
+    <p class="reveal reveal-delay-2" style="color:var(--text-secondary);max-width:480px;margin:0 auto 32px">Gestalte dein erstes Design — kostenlos, ohne Konto, ohne Risiko.</p>
+    <div class="reveal reveal-delay-3" style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <a href="configurator.html" class="btn btn-primary btn-lg">
+        <i class="fa-solid fa-wand-magic-sparkles"></i> Design starten
+      </a>
+      <a href="contact.html" class="btn btn-outline btn-lg">
+        <i class="fa-solid fa-envelope"></i> Kontakt aufnehmen
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand-logo">FORM<span>PEAK</span></div>
+        <p class="footer-brand-desc">Individuelle Sportbekleidung für Teams, Vereine und Unternehmen. Dein Design — unsere Qualität.</p>
+        <div class="footer-social">
+          <a href="#"><i class="fa-brands fa-instagram"></i></a>
+          <a href="#"><i class="fa-brands fa-facebook"></i></a>
+          <a href="#"><i class="fa-brands fa-tiktok"></i></a>
+          <a href="#"><i class="fa-brands fa-linkedin"></i></a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Produkte</div>
+        <ul class="footer-links">
+          <li><a href="configurator.html?type=football_shirt">Fußball Trikots</a></li>
+          <li><a href="configurator.html?type=basketball_jersey">Basketball Jerseys</a></li>
+          <li><a href="configurator.html?type=tshirt">T-Shirts</a></li>
+          <li><a href="configurator.html?type=hoodie">Hoodies</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Unternehmen</div>
+        <ul class="footer-links">
+          <li><a href="about.html">Über uns</a></li>
+          <li><a href="contact.html">Kontakt</a></li>
+          <li><a href="#">Karriere</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Support</div>
+        <ul class="footer-links">
+          <li><a href="#">FAQ</a></li>
+          <li><a href="#">Versand</a></li>
+          <li><a href="#">Rücksendungen</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2025 FORMPEAK GmbH. Alle Rechte vorbehalten.</div>
+      <div class="footer-legal">
+        <a href="#">Datenschutz</a>
+        <a href="#">AGB</a>
+        <a href="#">Impressum</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<div id="toast-container" class="toast-container"></div>
+
+<script src="js/supabase-client.js"></script>
+<script src="js/main.js"></script>
+<script src="js/auth.js"></script>
+</body>
+</html>

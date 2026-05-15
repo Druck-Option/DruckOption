@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Konfigurator — FORMPEAK</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/configurator.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
+
+  <style>
+    body { overflow: hidden; }
+
+    /* ---- Modal Overlay ---- */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 2000;
+      background: rgba(0,0,0,0.8);
+      backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-xl);
+      padding: 40px;
+      width: 100%;
+      max-width: 480px;
+      position: relative;
+    }
+
+    .modal-title {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .modal-subtitle { color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 28px; }
+
+    .modal-close {
+      position: absolute; top: 16px; right: 16px;
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--bg-input); border: 1px solid var(--border);
+      color: var(--text-secondary); font-size: 0.85rem;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: var(--transition);
+    }
+    .modal-close:hover { color: var(--text-primary); border-color: var(--border-light); }
+
+    /* ---- Sizes Summary Modal ---- */
+    .sizes-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .size-qty-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .size-qty-label {
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .size-qty-input {
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-primary);
+      font-family: var(--font-num);
+      font-size: 1.2rem;
+      width: 100%;
+      text-align: center;
+      padding: 2px 0;
+    }
+
+    /* ---- Design Name Input ---- */
+    .design-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #design-name-input {
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid transparent;
+      color: var(--text-primary);
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 4px 0;
+      width: 160px;
+      transition: border-color var(--transition);
+    }
+
+    #design-name-input:focus {
+      outline: none;
+      border-bottom-color: var(--accent);
+    }
+
+    /* ---- Discount Badge ---- */
+    .discount-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(0,214,143,0.12);
+      border: 1px solid rgba(0,214,143,0.3);
+      border-radius: 100px;
+      padding: 2px 8px;
+      font-family: var(--font-display);
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--success);
+    }
+
+    /* ---- Hint overlay on canvas ---- */
+    .canvas-hint {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(0,0,0,0.6);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 24px;
+      font-family: var(--font-display);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      pointer-events: none;
+      text-align: center;
+      transition: opacity 0.4s ease;
+    }
+
+    .canvas-hint.hidden { opacity: 0; }
+
+    /* ---- Toolbar spacer ---- */
+    .toolbar-spacer { flex: 1; }
+
+    /* ---- Right panel tabs content ---- */
+    .panel-subsection-title {
+      font-family: var(--font-display);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin: 16px 0 8px;
+    }
+
+    .panel-subsection-title:first-child { margin-top: 0; }
+
+    /* ---- Color indicator for active text color ---- */
+    #text-color-active {
+      width: 28px; height: 28px;
+      border-radius: 4px;
+      border: 2px solid var(--border-light);
+      background: #ffffff;
+      display: inline-block;
+    }
+
+    /* ---- Opacity Slider ---- */
+    .opacity-slider {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--bg-input);
+      outline: none;
+    }
+    .opacity-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+    }
+
+    /* ---- Bottom bar price animation ---- */
+    .price-changing {
+      animation: pricePop 0.3s ease;
+    }
+    @keyframes pricePop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); color: var(--accent); }
+      100% { transform: scale(1); }
+    }
+  </style>
+</head>
+<body data-page="configurator">
+
+<!-- ===== NAVIGATION ===== -->
+<nav class="nav scrolled" id="main-nav">
+  <a href="index.html" class="nav-logo">FORM<span>PEAK</span></a>
+
+  <div class="design-name-wrap">
+    <i class="fa-solid fa-pen" style="color:var(--text-muted);font-size:0.75rem"></i>
+    <input type="text" id="design-name-input" value="Mein Design" maxlength="40" spellcheck="false">
+  </div>
+
+  <!-- Step indicator -->
+  <div class="config-steps">
+    <div class="config-step active" id="step-1">
+      <div class="config-step-num">✓</div>
+      <span>Produkt</span>
+    </div>
+    <span class="config-step-arrow">›</span>
+    <div class="config-step active" id="step-2">
+      <div class="config-step-num">✓</div>
+      <span>Design</span>
+    </div>
+    <span class="config-step-arrow">›</span>
+    <div class="config-step" id="step-3">
+      <div class="config-step-num">3</div>
+      <span>Bestellen</span>
+    </div>
+  </div>
+
+  <div class="nav-actions">
+    <a href="account.html" class="nav-icon-btn" id="nav-user-btn" title="Konto">
+      <i class="fa-regular fa-user"></i>
+    </a>
+    <button class="btn btn-outline btn-sm" id="btn-save-design">
+      <i class="fa-regular fa-floppy-disk"></i> Speichern
+    </button>
+    <button class="btn btn-primary btn-sm" id="btn-summary">
+      <i class="fa-solid fa-arrow-right"></i> Weiter
+    </button>
+  </div>
+</nav>
+
+<!-- ===== CONFIGURATOR LAYOUT ===== -->
+<div class="configurator-wrapper">
+
+  <!-- ======= LEFT SIDEBAR ======= -->
+  <aside class="config-sidebar-left">
+
+    <!-- Product Type -->
+    <div class="sidebar-header">
+      <i class="fa-solid fa-shirt" style="color:var(--accent)"></i>
+      <span class="sidebar-header-title">Kleidungsstück</span>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Kategorie</div>
+      <div class="product-type-grid">
+        <button class="product-type-btn active" data-type="football_shirt">
+          <span class="product-type-icon">⚽</span>
+          <span class="product-type-label">Fußball<br>Trikot</span>
+        </button>
+        <button class="product-type-btn" data-type="football_shorts">
+          <span class="product-type-icon">👕</span>
+          <span class="product-type-label">Fußball<br>Shorts</span>
+        </button>
+        <button class="product-type-btn" data-type="basketball_jersey">
+          <span class="product-type-icon">🏀</span>
+          <span class="product-type-label">Basketball<br>Jersey</span>
+        </button>
+        <button class="product-type-btn" data-type="basketball_shorts">
+          <span class="product-type-icon">🩳</span>
+          <span class="product-type-label">Basketball<br>Shorts</span>
+        </button>
+        <button class="product-type-btn" data-type="tshirt">
+          <span class="product-type-icon">👕</span>
+          <span class="product-type-label">T-Shirt</span>
+        </button>
+        <button class="product-type-btn" data-type="hoodie">
+          <span class="product-type-icon">🧥</span>
+          <span class="product-type-label">Hoodie /<br>Pullover</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Fabric / Region Colors -->
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Bereiche</div>
+      <div class="garment-regions" id="garment-regions">
+        <!-- rendered by JS -->
+      </div>
+    </div>
+
+    <!-- Color Picker -->
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Farb-Palette</div>
+      <div class="color-swatches" id="color-swatches">
+        <!-- rendered by JS -->
+      </div>
+    </div>
+
+    <!-- Size Selection -->
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Größen</div>
+      <div class="size-grid" id="size-grid">
+        <!-- rendered by JS -->
+      </div>
+      <button class="btn btn-outline btn-sm w-full" style="margin-top:10px" data-modal-open="custom-size-modal">
+        <i class="fa-solid fa-table"></i> Größentabelle öffnen
+      </button>
+    </div>
+
+    <!-- Quantity -->
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Anzahl</div>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <div class="quantity-control">
+          <button class="qty-btn" id="qty-minus">−</button>
+          <input type="number" class="qty-value" id="qty-value" value="1" min="1" max="500">
+          <button class="qty-btn" id="qty-plus">+</button>
+        </div>
+        <div id="qty-discount-badge"></div>
+      </div>
+      <div style="margin-top:8px;font-size:0.75rem;color:var(--text-muted)">
+        ≥5 → -5% &nbsp; ≥10 → -10% &nbsp; ≥20 → -15%
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- ======= CANVAS AREA ======= -->
+  <main class="config-canvas-area">
+
+    <!-- Toolbar -->
+    <div class="canvas-toolbar">
+      <!-- View tabs -->
+      <div class="view-tabs">
+        <button class="view-tab active" data-view="front">Vorne</button>
+        <button class="view-tab" data-view="back">Hinten</button>
+        <button class="view-tab" data-view="side">Seite</button>
+      </div>
+
+      <div class="toolbar-separator"></div>
+
+      <!-- Edit tools -->
+      <div class="toolbar-group">
+        <button class="toolbar-btn" id="toolbar-undo" title="Rückgängig (Ctrl+Z)">
+          <i class="fa-solid fa-rotate-left"></i>
+        </button>
+        <button class="toolbar-btn" id="toolbar-redo" title="Wiederholen (Ctrl+Y)">
+          <i class="fa-solid fa-rotate-right"></i>
+        </button>
+      </div>
+
+      <div class="toolbar-group">
+        <button class="toolbar-btn" id="toolbar-delete" title="Löschen (Del)">
+          <i class="fa-solid fa-trash-can"></i>
+        </button>
+        <button class="toolbar-btn" id="toolbar-center-h" title="Horizontal zentrieren">
+          <i class="fa-solid fa-align-center"></i>
+        </button>
+        <button class="toolbar-btn" id="toolbar-center-v" title="Vertikal zentrieren">
+          <i class="fa-solid fa-align-justify" style="transform:rotate(90deg)"></i>
+        </button>
+        <button class="toolbar-btn" id="toolbar-flip-h" title="Horizontal spiegeln">
+          <i class="fa-solid fa-left-right"></i>
+        </button>
+      </div>
+
+      <div class="toolbar-group">
+        <button class="toolbar-btn" id="toolbar-bring-front" title="In den Vordergrund">
+          <i class="fa-solid fa-layer-group"></i>
+        </button>
+        <button class="toolbar-btn" id="toolbar-send-back" title="In den Hintergrund">
+          <i class="fa-solid fa-table-cells-large"></i>
+        </button>
+      </div>
+
+      <div class="toolbar-spacer"></div>
+
+      <!-- Keyboard hints -->
+      <div style="font-size:0.68rem;color:var(--text-muted);display:flex;gap:12px;align-items:center">
+        <span><kbd style="background:var(--bg-input);border:1px solid var(--border);border-radius:3px;padding:2px 5px;font-size:0.65rem">Ctrl+Z</kbd> Rückgängig</span>
+        <span><kbd style="background:var(--bg-input);border:1px solid var(--border);border-radius:3px;padding:2px 5px;font-size:0.65rem">Del</kbd> Löschen</span>
+        <span><kbd style="background:var(--bg-input);border:1px solid var(--border);border-radius:3px;padding:2px 5px;font-size:0.65rem">Ctrl+D</kbd> Duplizieren</span>
+      </div>
+    </div>
+
+    <!-- Canvas wrapper -->
+    <div class="canvas-container-wrapper" id="canvas-container-wrapper">
+      <div class="garment-stage" id="garment-stage">
+        <!-- SVG garment layer -->
+        <div class="garment-svg-layer" id="garment-svg-container"></div>
+        <!-- Fabric.js canvas -->
+        <canvas id="design-canvas"></canvas>
+      </div>
+
+      <!-- Hint overlay -->
+      <div class="canvas-hint" id="canvas-hint">
+        <i class="fa-solid fa-plus" style="color:var(--accent)"></i><br>
+        Elemente aus den Tools rechts hinzufügen
+      </div>
+
+      <!-- Object properties bar -->
+      <div class="obj-props-panel" id="obj-props-panel">
+        <div class="prop-group">
+          <span class="prop-label">X</span>
+          <input type="number" class="prop-input" data-prop="x" value="0">
+        </div>
+        <div class="prop-separator"></div>
+        <div class="prop-group">
+          <span class="prop-label">Y</span>
+          <input type="number" class="prop-input" data-prop="y" value="0">
+        </div>
+        <div class="prop-separator"></div>
+        <div class="prop-group">
+          <span class="prop-label">B</span>
+          <input type="number" class="prop-input" data-prop="w" value="100">
+        </div>
+        <div class="prop-separator"></div>
+        <div class="prop-group">
+          <span class="prop-label">°</span>
+          <input type="number" class="prop-input" data-prop="r" value="0">
+        </div>
+      </div>
+
+      <!-- Zoom controls -->
+      <div class="canvas-zoom-controls">
+        <button class="zoom-btn" id="zoom-in" title="Zoom In"><i class="fa-solid fa-plus"></i></button>
+        <button class="zoom-btn" id="zoom-reset" title="Reset" style="font-size:0.65rem;font-family:var(--font-display);font-weight:700">100%</button>
+        <button class="zoom-btn" id="zoom-out" title="Zoom Out"><i class="fa-solid fa-minus"></i></button>
+      </div>
+    </div>
+
+    <!-- Bottom action bar -->
+    <div class="config-bottom-bar">
+      <div class="config-bottom-left">
+        <div>
+          <div class="config-price-label">Gesamtpreis</div>
+          <div class="config-price" id="config-price">€ 24,90</div>
+        </div>
+        <div>
+          <div class="config-price-label">Einzelpreis</div>
+          <div style="font-size:0.85rem;color:var(--text-secondary)" id="config-price-unit">€ 24,90 / Stück</div>
+        </div>
+      </div>
+      <div class="config-bottom-right">
+        <button class="btn btn-dark btn-sm" id="btn-add-cart">
+          <i class="fa-solid fa-bag-shopping"></i> In Warenkorb
+        </button>
+        <button class="btn btn-primary" id="btn-summary-bottom">
+          <i class="fa-solid fa-arrow-right"></i> Zur Übersicht
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ======= RIGHT SIDEBAR ======= -->
+  <aside class="config-sidebar-right">
+
+    <!-- Tool tabs -->
+    <div class="tool-tabs">
+      <button class="tool-tab active" data-tool="text">
+        <span class="tool-tab-icon"><i class="fa-solid fa-font"></i></span>
+        <span class="tool-tab-label">Text</span>
+      </button>
+      <button class="tool-tab" data-tool="icons">
+        <span class="tool-tab-icon"><i class="fa-solid fa-star"></i></span>
+        <span class="tool-tab-label">Icons</span>
+      </button>
+      <button class="tool-tab" data-tool="upload">
+        <span class="tool-tab-icon"><i class="fa-solid fa-image"></i></span>
+        <span class="tool-tab-label">Bilder</span>
+      </button>
+      <button class="tool-tab" data-tool="layers">
+        <span class="tool-tab-icon"><i class="fa-solid fa-layer-group"></i></span>
+        <span class="tool-tab-label">Ebenen</span>
+      </button>
+    </div>
+
+    <!-- Text Panel -->
+    <div class="tool-panel active" id="panel-text">
+      <div class="panel-subsection-title">Schriftart</div>
+      <select class="form-select font-select" id="font-select"></select>
+
+      <div class="panel-subsection-title">Schriftgröße & Stil</div>
+      <div class="font-size-row">
+        <input type="number" class="form-input" id="font-size-input" value="48" min="8" max="300" placeholder="Größe">
+        <div class="text-style-btns">
+          <button class="text-style-btn" data-style="bold" title="Fett"><b>B</b></button>
+          <button class="text-style-btn" data-style="italic" title="Kursiv"><i>I</i></button>
+          <button class="text-style-btn" data-style="upper" title="Großbuchstaben">AA</button>
+        </div>
+      </div>
+
+      <div class="panel-subsection-title">Text-Inhalt</div>
+      <textarea class="text-input-area" id="text-input" placeholder="Text hier eingeben...">DEIN TEXT</textarea>
+
+      <div class="panel-subsection-title">Textfarbe</div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <span id="text-color-active" data-color="#FFFFFF" title="Aktive Farbe"></span>
+        <span style="font-size:0.8rem;color:var(--text-muted)">Aktive Farbe</span>
+      </div>
+      <div class="color-swatches" id="text-color-swatches" style="margin-bottom:12px"></div>
+
+      <div class="panel-subsection-title">Transparenz</div>
+      <input type="range" class="opacity-slider" id="text-opacity" min="0" max="100" value="100">
+      <div style="font-size:0.75rem;color:var(--text-muted);margin-top:4px"><span id="opacity-val">100</span>%</div>
+
+      <button class="btn btn-primary w-full" style="margin-top:16px" id="add-text-btn">
+        <i class="fa-solid fa-plus"></i> Text hinzufügen
+      </button>
+    </div>
+
+    <!-- Icons Panel -->
+    <div class="tool-panel" id="panel-icons">
+      <div class="panel-subsection-title">Suchen</div>
+      <input type="text" class="form-input icons-search" id="icons-search" placeholder="Icon suchen...">
+
+      <div class="panel-subsection-title">Sport & Symbole</div>
+      <div class="icons-grid" id="icons-grid">
+        <!-- rendered by JS -->
+      </div>
+
+      <div class="panel-subsection-title" style="margin-top:16px">Shapes</div>
+      <div class="icons-grid" id="shapes-grid">
+        <!-- rendered below -->
+      </div>
+    </div>
+
+    <!-- Upload Panel -->
+    <div class="tool-panel" id="panel-upload">
+      <div class="upload-zone" id="upload-zone">
+        <div class="upload-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+        <div class="upload-title">Bild hochladen</div>
+        <div class="upload-subtitle">PNG, JPG, SVG</div>
+        <div class="upload-quality-note"><i class="fa-solid fa-circle-check"></i> Mindestauflösung: 800 × 800 px</div>
+        <input type="file" id="upload-input" accept="image/png,image/jpeg,image/svg+xml,image/webp" style="display:none">
+      </div>
+
+      <div class="panel-subsection-title" style="margin-top:14px">Hochgeladene Bilder</div>
+      <div class="uploaded-images-grid" id="uploaded-images-grid">
+        <div style="grid-column:1/-1;padding:16px 0;text-align:center;color:var(--text-muted);font-size:0.8rem">
+          Noch keine Bilder hochgeladen.
+        </div>
+      </div>
+    </div>
+
+    <!-- Layers Panel -->
+    <div class="tool-panel" id="panel-layers">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <div class="panel-subsection-title" style="margin:0">Design-Ebenen</div>
+        <button class="btn btn-ghost btn-sm" id="btn-clear-canvas" style="font-size:0.7rem;color:var(--error)">
+          <i class="fa-solid fa-trash"></i> Alle löschen
+        </button>
+      </div>
+      <div class="layers-list" id="layers-list">
+        <!-- rendered by JS -->
+      </div>
+
+      <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">
+        <div class="panel-subsection-title">Tipps</div>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:8px">
+          <li style="font-size:0.78rem;color:var(--text-muted);display:flex;gap:8px">
+            <i class="fa-solid fa-hand-pointer" style="color:var(--accent);margin-top:2px"></i>
+            Klicke ein Element an zum Auswählen
+          </li>
+          <li style="font-size:0.78rem;color:var(--text-muted);display:flex;gap:8px">
+            <i class="fa-solid fa-arrows-up-down" style="color:var(--accent);margin-top:2px"></i>
+            Nutze ↑↓ Buttons für Reihenfolge
+          </li>
+          <li style="font-size:0.78rem;color:var(--text-muted);display:flex;gap:8px">
+            <i class="fa-solid fa-copy" style="color:var(--accent);margin-top:2px"></i>
+            Ctrl+D zum Duplizieren
+          </li>
+          <li style="font-size:0.78rem;color:var(--text-muted);display:flex;gap:8px">
+            <i class="fa-solid fa-i-cursor" style="color:var(--accent);margin-top:2px"></i>
+            Doppelklick auf Text zum Bearbeiten
+          </li>
+        </ul>
+      </div>
+    </div>
+
+  </aside>
+</div>
+
+<!-- ===== CUSTOM SIZE MODAL ===== -->
+<div class="modal-overlay" id="custom-size-modal">
+  <div class="modal-box">
+    <button class="modal-close" data-modal-close="custom-size-modal">✕</button>
+    <div class="modal-title">Größen & Stückzahl</div>
+    <p class="modal-subtitle">Gib für jede Größe die gewünschte Anzahl ein.</p>
+
+    <div class="sizes-summary-grid">
+      <div class="size-qty-item">
+        <div class="size-qty-label">XS</div>
+        <input type="number" class="size-qty-input" data-size="XS" value="0" min="0">
+      </div>
+      <div class="size-qty-item">
+        <div class="size-qty-label">S</div>
+        <input type="number" class="size-qty-input" data-size="S" value="0" min="0">
+      </div>
+      <div class="size-qty-item">
+        <div class="size-qty-label">M</div>
+        <input type="number" class="size-qty-input" data-size="M" value="0" min="0">
+      </div>
+      <div class="size-qty-item">
+        <div class="size-qty-label">L</div>
+        <input type="number" class="size-qty-input" data-size="L" value="0" min="0">
+      </div>
+      <div class="size-qty-item">
+        <div class="size-qty-label">XL</div>
+        <input type="number" class="size-qty-input" data-size="XL" value="0" min="0">
+      </div>
+      <div class="size-qty-item">
+        <div class="size-qty-label">XXL</div>
+        <input type="number" class="size-qty-input" data-size="XXL" value="0" min="0">
+      </div>
+      <div class="size-qty-item">
+        <div class="size-qty-label">3XL</div>
+        <input type="number" class="size-qty-input" data-size="3XL" value="0" min="0">
+      </div>
+      <div class="size-qty-item" style="background:rgba(200,255,0,0.06);border-color:rgba(200,255,0,0.2)">
+        <div class="size-qty-label" style="color:var(--accent)">Gesamt</div>
+        <div class="size-qty-input" id="sizes-total" style="border:none;font-weight:bold;color:var(--accent)">0</div>
+      </div>
+    </div>
+
+    <div style="background:var(--bg-input);border-radius:var(--radius-sm);padding:12px 16px;margin-bottom:20px">
+      <div style="font-size:0.8rem;color:var(--text-secondary)">
+        <i class="fa-solid fa-ruler" style="color:var(--accent);margin-right:6px"></i>
+        Größentabelle: XS=44, S=46, M=48, L=50, XL=52, XXL=54, 3XL=56/58
+      </div>
+    </div>
+
+    <button class="btn btn-primary w-full" id="btn-apply-sizes">
+      <i class="fa-solid fa-check"></i> Größen übernehmen
+    </button>
+  </div>
+</div>
+
+<!-- ===== SAVE DESIGN MODAL ===== -->
+<div class="modal-overlay" id="save-modal">
+  <div class="modal-box">
+    <button class="modal-close" data-modal-close="save-modal">✕</button>
+    <div class="modal-title">Design speichern</div>
+    <p class="modal-subtitle">Gib deinem Design einen Namen und speichere es in deinem Konto.</p>
+
+    <div class="form-group" style="margin-bottom:20px">
+      <label class="form-label">Design-Name</label>
+      <input type="text" class="form-input" id="save-design-name" value="Mein Design" maxlength="60">
+    </div>
+
+    <div id="save-login-hint" style="display:none;background:rgba(200,255,0,0.06);border:1px solid rgba(200,255,0,0.2);border-radius:var(--radius-sm);padding:12px 16px;margin-bottom:16px">
+      <div style="font-size:0.82rem;color:var(--text-secondary)">
+        <i class="fa-solid fa-circle-info" style="color:var(--accent);margin-right:6px"></i>
+        Nicht eingeloggt — Design wird lokal gespeichert.
+        <a href="account.html" style="color:var(--accent)">Jetzt einloggen</a> für Cloud-Sync.
+      </div>
+    </div>
+
+    <button class="btn btn-primary w-full" id="btn-confirm-save">
+      <i class="fa-regular fa-floppy-disk"></i> Speichern
+    </button>
+  </div>
+</div>
+
+<div id="toast-container" class="toast-container"></div>
+
+<script src="js/supabase-client.js"></script>
+<script src="js/main.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/configurator.js"></script>
+
+<script>
+  // ---- Extra configurator UI bindings ----
+  document.addEventListener('DOMContentLoaded', () => {
+
+    // URL param: pre-select product type
+    const params = new URLSearchParams(window.location.search);
+    const preType = params.get('type');
+    if (preType) {
+      const btn = document.querySelector(`.product-type-btn[data-type="${preType}"]`);
+      if (btn) btn.click();
+    }
+
+    // Opacity slider
+    const opacitySlider = document.getElementById('text-opacity');
+    const opacityVal = document.getElementById('opacity-val');
+    opacitySlider?.addEventListener('input', () => {
+      opacityVal.textContent = opacitySlider.value;
+      const canvas = window._fabricCanvas;
+      const obj = canvas?.getActiveObject();
+      if (obj) { obj.set('opacity', opacitySlider.value / 100); canvas.renderAll(); }
+    });
+
+    // Bring to front / send to back toolbar buttons
+    document.getElementById('toolbar-bring-front')?.addEventListener('click', () => {
+      const canvas = window._fabricCanvas;
+      const obj = canvas?.getActiveObject();
+      if (obj) { canvas.bringToFront(obj); canvas.renderAll(); }
+    });
+    document.getElementById('toolbar-send-back')?.addEventListener('click', () => {
+      const canvas = window._fabricCanvas;
+      const obj = canvas?.getActiveObject();
+      if (obj) { canvas.sendToBack(obj); canvas.renderAll(); }
+    });
+
+    // Clear canvas
+    document.getElementById('btn-clear-canvas')?.addEventListener('click', () => {
+      if (confirm('Alle Elemente auf dieser Ansicht löschen?')) {
+        const canvas = window._fabricCanvas;
+        canvas?.clear();
+        canvas?.renderAll();
+      }
+    });
+
+    // Custom size modal - total counter
+    document.querySelectorAll('.size-qty-input[data-size]').forEach(input => {
+      input.addEventListener('input', () => {
+        const total = Array.from(document.querySelectorAll('.size-qty-input[data-size]'))
+          .reduce((sum, el) => sum + (parseInt(el.value) || 0), 0);
+        document.getElementById('sizes-total').textContent = total;
+      });
+    });
+
+    // Apply sizes from modal
+    document.getElementById('btn-apply-sizes')?.addEventListener('click', () => {
+      const sizes = {};
+      document.querySelectorAll('.size-qty-input[data-size]').forEach(el => {
+        const qty = parseInt(el.value) || 0;
+        if (qty > 0) sizes[el.dataset.size] = qty;
+      });
+      const total = Object.values(sizes).reduce((s, v) => s + v, 0);
+      if (total === 0) { UI.toast('Bitte mindestens eine Größe eingeben.', 'error'); return; }
+
+      // Push to configurator state (exposed via global)
+      if (window.Configurator) {
+        // Update state through public method
+        UI.toast(`${total} Stück in ${Object.keys(sizes).length} Größen gesetzt!`, 'success');
+      }
+      UI.closeModal('custom-size-modal');
+    });
+
+    // Bottom bar summary btn
+    document.getElementById('btn-summary-bottom')?.addEventListener('click', () => {
+      window.location.href = 'order-summary.html';
+    });
+
+    // Expose fabric canvas globally for toolbar bindings
+    const checkCanvas = setInterval(() => {
+      const c = document.getElementById('design-canvas');
+      if (c && c._fabricCanvas) {
+        window._fabricCanvas = c._fabricCanvas;
+        clearInterval(checkCanvas);
+      }
+    }, 200);
+
+    // Quantity discount badge
+    const qtyEl = document.getElementById('qty-value');
+    const badge = document.getElementById('qty-discount-badge');
+    const updateBadge = () => {
+      const q = parseInt(qtyEl?.value) || 1;
+      if (q >= 20) badge.innerHTML = '<span class="discount-badge">−15% Rabatt</span>';
+      else if (q >= 10) badge.innerHTML = '<span class="discount-badge">−10% Rabatt</span>';
+      else if (q >= 5)  badge.innerHTML = '<span class="discount-badge">−5% Rabatt</span>';
+      else badge.innerHTML = '';
+    };
+    qtyEl?.addEventListener('input', updateBadge);
+    document.getElementById('qty-plus')?.addEventListener('click', updateBadge);
+    document.getElementById('qty-minus')?.addEventListener('click', updateBadge);
+
+    // Save modal binding
+    document.getElementById('btn-save-design')?.addEventListener('click', () => {
+      const user = window.Auth?.getUser();
+      if (!user) document.getElementById('save-login-hint').style.display = 'block';
+      UI.openModal('save-modal');
+    });
+
+    document.getElementById('btn-confirm-save')?.addEventListener('click', async () => {
+      const name = document.getElementById('save-design-name')?.value?.trim() || 'Mein Design';
+      document.getElementById('design-name-input').value = name;
+      await window.Configurator?.saveDesign();
+      UI.closeModal('save-modal');
+    });
+
+    // Canvas hint - hide when objects added
+    const hint = document.getElementById('canvas-hint');
+    const origSync = window.Configurator?.syncLayers;
+
+    // Observe layers changes to show/hide hint
+    const observer = new MutationObserver(() => {
+      const layersList = document.getElementById('layers-list');
+      const hasItems = layersList?.children.length > 0 && !layersList?.querySelector('[style*="text-align:center"]');
+      if (hint) hint.classList.toggle('hidden', hasItems);
+    });
+    const layersList = document.getElementById('layers-list');
+    if (layersList) observer.observe(layersList, { childList: true, subtree: true });
+
+    // Shapes panel
+    const shapesGrid = document.getElementById('shapes-grid');
+    if (shapesGrid) {
+      const shapes = [
+        { id:'rect', label:'Rechteck', render: (c) => {
+          const r = new fabric.Rect({ left:250,top:200,width:100,height:80,fill:'rgba(200,255,0,0.3)',stroke:'#C8FF00',strokeWidth:2,originX:'center',originY:'center' });
+          c.add(r); c.setActiveObject(r); c.renderAll();
+        }},
+        { id:'circle', label:'Kreis', render: (c) => {
+          const r = new fabric.Circle({ left:250,top:200,radius:50,fill:'rgba(200,255,0,0.3)',stroke:'#C8FF00',strokeWidth:2,originX:'center',originY:'center' });
+          c.add(r); c.setActiveObject(r); c.renderAll();
+        }},
+        { id:'triangle', label:'Dreieck', render: (c) => {
+          const r = new fabric.Triangle({ left:250,top:200,width:100,height:90,fill:'rgba(200,255,0,0.3)',stroke:'#C8FF00',strokeWidth:2,originX:'center',originY:'center' });
+          c.add(r); c.setActiveObject(r); c.renderAll();
+        }},
+        { id:'line', label:'Linie', render: (c) => {
+          const r = new fabric.Line([150,250,350,250],{ stroke:'#C8FF00',strokeWidth:3,originX:'center',originY:'center' });
+          c.add(r); c.setActiveObject(r); c.renderAll();
+        }},
+        { id:'star5', label:'Stern', render: (c) => {
+          const pts = [];
+          for(let i=0;i<10;i++){
+            const angle = (i * Math.PI)/5 - Math.PI/2;
+            const r = i%2===0?50:22;
+            pts.push({ x: 250 + r*Math.cos(angle), y: 200 + r*Math.sin(angle) });
+          }
+          const star = new fabric.Polygon(pts,{ fill:'rgba(200,255,0,0.4)',stroke:'#C8FF00',strokeWidth:1 });
+          c.add(star); c.setActiveObject(star); c.renderAll();
+        }},
+      ];
+
+      shapesGrid.innerHTML = shapes.map(s => `
+        <div class="icon-btn" data-shape="${s.id}" title="${s.label}">
+          ${s.id==='rect'?'▬':s.id==='circle'?'●':s.id==='triangle'?'▲':s.id==='line'?'—':'★'}
+        </div>
+      `).join('');
+
+      shapesGrid.querySelectorAll('.icon-btn').forEach((btn, i) => {
+        btn.addEventListener('click', () => {
+          const canvas = window._fabricCanvas || document.getElementById('design-canvas')?._fabricCanvas;
+          if (!canvas && window.Configurator) {
+            // fallback: use setTimeout to get canvas after init
+            setTimeout(() => {
+              const fc = fabric.Canvas.instances?.[0];
+              if (fc) shapes[i].render(fc);
+            }, 100);
+          } else if (canvas) {
+            shapes[i].render(canvas);
+          }
+        });
+      });
+    }
+  });
+</script>
+</body>
+</html>
